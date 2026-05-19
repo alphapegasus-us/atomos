@@ -1,0 +1,693 @@
+//# lang en
+//# version 0.0.1
+
+/*
+  Ports of Call
+  An Atomos document — also a grammar specification
+  Fleet management and route optimization for the Pegasus fleet
+
+  ============================================================
+  ATOMOS DOCUMENT GRAMMAR
+  ============================================================
+
+  ATOM
+    The fundamental unit. Every construct in an Atomos document is an atom.
+    "Product" is the unmarked atom kind — a generic container. Every specialized
+    kind (text, icon, numeric, relation, atlas, ...) is structurally an atom;
+    the kind carries rendering semantics, not structural differences.
+
+    Grammar:
+      (signal_list →)? type (':' property)? { passthrough } (@alias | #hexid)?
+
+    signal_list   — what this atom emits into its containing context.
+                    A single signal:    foo →
+                    Multiple signals:   [foo, ::bar, ::baz] →
+                    The base signal establishes the namespace.
+                    Subsequent signals use :: shorthand relative to the base.
+                    Omitted if the atom emits nothing.
+
+    type          — the kind of atom: relation, desktop, text, icon,
+                    popup, product, function, atlas, map, template name, ...
+                    May be a template name — this is a template instantiation.
+
+    property      — the atom's primary scalar value, if any.
+                    text: "Ship 1"           the value is "Ship 1"
+                    popup: ships::ship       the value is a correspondence path
+                    numeric: ::revenue - ::cost   the value is an expression
+                    Omitted for pure container types (desktop, atlas, map).
+
+    { passthrough } — scalar properties passed through to Graffiti unchanged.
+                      style: fuel_cost_display, layout: compact, etc.
+                      Does NOT contain child atoms. See BODY for children.
+
+    @alias        — an AtomAddress variant. Human-readable, author-written.
+                    Appended after body. Compiler resolves to hex ID.
+                    Recorded in the alias map (.atomos.map).
+                    Only needed during hand-authoring / development.
+    #hexid        — an AtomAddress variant. Compiler-assigned stable hex ID
+                    (6 digits, extended as needed). Assigned on first
+                    compilation. Permanent — never changes across edits.
+                    @alias and #hexid are mutually exclusive on a single atom.
+
+  BODY (v1.1)
+    Structural children live in [ ], separate from passthrough { }.
+
+      type { passthrough } [ children ] @alias
+
+    [ ] contains: child atoms, files: sections, data: sections, rank blocks,
+        correspondence blocks, conditionals, event handlers.
+    { } contains: only passthrough Graffiti properties.
+
+    Leaf atoms (text, icon, numeric, ...) have { } only — no [ ].
+    Container atoms (product, template, relation, atlas) may have both.
+
+  CORRESPONDENCE NOTATION
+    relation(::file)?#signal(@field)?
+      ::file      — address into a relation file (optional)
+      #signal     — filter: find the rank where file matches signal value
+      @field      — navigate: get this field from the filtered rank (optional)
+
+    This is a single notation covering all cases:
+      ships::ship             — the "ship" file of the ships relation
+      ships::ship#shipname    — rank where ship = current shipname signal
+      ships::ship#shipname@fuel_cost   — fuel_cost field from that rank
+      port_icons#destination  — relation with no file (dictionary lookup)
+
+    There is no separate "relation path" type. A popup property is
+    a CorrespondencePath with filter and field absent.
+
+    Example:
+      ships::ship#shipname@fuel_cost
+      — in ships relation, find rank where ship = current :shipname signal,
+        return that rank's fuel_cost value
+
+  TEMPLATES (v1.1)
+    A named reusable schema containing both data and presentation.
+    Declared with template as kind — the kind is what instances render as.
+
+      'fleet_manager' → template as product {
+          using: ship, port        // declared inputs
+          ...
+      }
+
+    Instantiated by using the template name as the atom type:
+
+      'pegasus_i' → fleet_manager(ship: "Pegasus I", port: "Karachi") { } @sheet_pegasus_i
+
+    Template names are single-quoted to distinguish them from signals.
+    Instantiation arguments use ( ) — same as function call syntax.
+    Templates are functions: they take named inputs and produce a subtree.
+
+  USING
+    using: declares what flows into an atom. One keyword, two shapes:
+
+    Template parameter declaration (name-only, inside template body):
+      using: ship, port
+      — declares the names this template accepts at instantiation.
+
+    Expression binding (inside any atom, before body):
+      using: ships::ship#shipname@optimum_speed as speed
+      — computes an expression, binds it to a local name.
+      — the name is available inside the atom's property and body.
+
+    Semicolon-separated (inline form):
+      using: expr1 as name1; expr2 as name2
+
+    Multiple clauses (block form):
+      using: expr1 as name1
+      using: expr2 as name2
+
+    The compiler derives the atom's received-signal dependencies from
+    binding expressions. No separate declaration is needed.
+
+  SIGNAL NOTATION
+    :name               a signal
+    ::file              a file within a relation (e.g. ships::fuel_cost)
+    [a, ::b, ::c]       a signal list — base signal followed by relative signals
+
+    ATLAS SIGNALS (frontend/Graffiti concern)
+    ::key_update(:added | :removed)   a key was added or removed at this level
+    ::key::key_update(...)            a key was added or removed within a child map
+    ::key::value_changed              a leaf value changed within a child map
+    Signals bubble up — a leaf change triggers all levels above it.
+    Consumers register only at the level they care about.
+
+  EVENT HANDLERS (frontend/Graffiti concern)
+    signal! { handler }   fires when signal fires.
+    Examples:
+      ports::key_update! { alert("port updated") }
+      ports::Singapore! { alert("Singapore changed") }
+
+  CONDITIONAL OPERATOR
+    condition ? atom           if condition is truthy, resolve atom. otherwise absent.
+    condition ? atom | atom    if/else — first atom if true, second if false.
+
+    Examples:
+      revenue ? product { } [ ... ]       if revenue exists, show product
+      revenue ? product { } | product { } [ text: "Enter revenue" { } ]
+                                          if/else
+      timed ? product { } [ ... ]         if timed checkbox is true
+
+    IMPORTANT: space before ? distinguishes the conditional operator
+    from ? as part of an identifier:
+      blank?(revenue)    — function call, ? is part of the name "blank?"
+      revenue ?          — conditional operator, space before ?
+      timed?             — boolean atom name, ? is part of the identifier
+      timed ?            — conditional operator on timed atom
+
+  BINDING EXPRESSIONS
+    A recursive expression type used in usage: bindings, when: branches,
+    and anywhere a computed value is needed. Variants:
+
+    RelativeSignal      ::name
+                        References a named signal in the current context.
+
+    CorrespondencePath  relation(::file)?#signal(@field)?
+                        Full correspondence navigation. See CORRESPONDENCE NOTATION.
+                        Covers all path forms — no separate "relation path" type.
+
+    NumericLiteral      bare number: 42, 3.14
+
+    StringLiteral       quoted string: "text" or 'text'
+                        May contain interpolation. See STRING INTERPOLATION.
+
+    RegexLiteral        /pattern/flags
+                        RE2 semantics (linear time, guaranteed safe).
+                        Flags: i (case-insensitive), m (multiline),
+                               s (dot matches newline), x (extended/comments).
+                        No backreferences or lookahead — RE2 constraint.
+                        Regex engine is runtime-pluggable; RE2 is the default.
+                        Used with =~ operator or as a pattern in when subject form.
+
+    FunctionCall        Name(arg, arg, ...)
+                        Arguments are binding expressions — recursive.
+                        Examples: Rand(8), blank?(::revenue)
+
+    Binary              expr op expr
+                        Arithmetic operators: +  -  *  /
+                        Either side may itself be any binding expression.
+                        Examples: ::distance / ships::ship#shipname@flank_cost
+                                  Rand(8) * ::multiplier
+
+    Comparison          expr op expr
+                        Comparison operators: ==  !=  >  <  >=  <=
+                        Regex match operator: =~
+                        Membership operator:  in
+                        Produces a boolean. Used as when: branch conditions.
+                        Examples: ::speed > 100, ::status == "active"
+                                  ::port_name =~ /^Kar/i
+                                  ::port in ["Karachi", "Piraeus"]
+                                  "Kar" in ::port_name
+
+    When                when { condition: value; ...; true: fallback }
+                        Multi-way value selector. See WHEN.
+
+    Binding expressions may be nested without limit. The compiler classifies
+    each expression's nature from its tree:
+      static    — no signal dependencies, resolves once
+      reactive  — depends on signals, re-resolves when they change
+      volatile  — runtime non-constant (e.g. Rand()), not cacheable
+
+  WHEN
+    A value-producing multi-way selector. Evaluates conditions top to bottom;
+    the first truthy branch wins. `true:` is the unconditional fallback —
+    always matches, must be last. Absent if no branch matches and no true:
+    given (composes with |).
+
+    Separators:
+      ;   between branches (clause separator)
+      ,   between patterns within a branch (OR — either pattern matches)
+
+    No-subject form (each lh_expr is a full boolean, like Lisp cond):
+      when {
+          ::profit > 0:  "profitable"
+          ::profit < 0:  "loss"
+          ::days > 30:   "long voyage"
+          true:          "normal"
+      }
+
+    Inline form:
+      when { port_dangerous?: "skull"; port_congested?: "warning"; true: "safe" }
+
+    Subject form — each lh_expr is a pattern tested against foo:
+      when foo { string?:   "it's a string"; blank?: "it's blank"; true: "other" }
+      when foo { callable?: foo(1776); true: 1777 }
+
+    Regex pattern in subject form — named captures are in scope in rh_expr:
+      when foo {
+          /(?<part>am)erica/: "I §{part} eric";
+          true:               "no match"
+      }
+
+    Pattern OR (comma joins patterns sharing one result):
+      when foo { < 1776, > 1776: "not exactly"; true: "exact" }
+      when { port_dangerous?, port_congested?: "warning"; true: "safe" }
+
+    Pattern vocabulary (lh_expr):
+      predicate?:    callable?, string?, blank?, user_defined?
+      comparison:    < 0:  > 100:  == "Karachi":  != 0:
+      regex:         /pattern/flags:  (subject form only; named captures in scope)
+      range:         range(10..20):
+      boolean:       true:  (unconditional — use as fallback)
+
+    IMPORTANT: when produces a value, not an atom branch.
+    Contrast with the CONDITIONAL OPERATOR (condition ? atom | atom),
+    which resolves or suppresses entire atoms.
+
+  STRING INTERPOLATION
+    Any string literal may embed a binding expression using §{expr}.
+    The expression is evaluated and its result is coerced to text.
+    §{} is U+00A7 (section sign), typed Option+6 on Mac.
+    Use \§ to include a literal § character inside a string.
+
+    Syntax:
+      "Speed: §{ships::ship#shipname@optimum_speed} knots"
+      "Hello §{::name}, your profit is §{::profit}"
+
+    The interpolated expression obeys the same signal-dependency rules
+    as any binding expression. If the expression is reactive, the string
+    re-resolves whenever its dependencies change.
+
+    Named regex captures are interpolated the same way:
+      when foo {
+          /(?<city>Kar\w+)/: "Port: §{city}";
+          true:              foo
+      }
+
+  STRING OPERATIONS
+    Boolean predicates (return boolean, use as conditions):
+      starts_with?(::port_name, "Kar")   — true if string starts with prefix
+      ends_with?(::port_name, "achi")    — true if string ends with suffix
+      contains?(::port_name, "ar")       — true if string contains substring
+      ::port in ["Karachi", "Piraeus"]   — true if value is in list
+      "Kar" in ::port_name               — true if left is substring of right
+
+    In when subject form, predicates take the subject implicitly:
+      when ::port_name {
+          starts_with? "Kar": "Karachi area";
+          in ["Piraeus", "Marseilles"]: "Mediterranean";
+          true: "other"
+      }
+
+    Extraction functions (return a value, use anywhere a BindingExpression fits):
+      Left(::port_name, 3)          — first N characters
+      Right(::port_name, 3)         — last N characters
+      Mid(::port_name, 2, 4)        — characters starting at index, length N
+
+    For anything the simple operators don't cover, use a RegexLiteral with =~
+    or a when subject form regex pattern.
+
+  FALLBACK OPERATOR
+    a | b              first non-null value wins.
+    a | b | c          chainable without limit.
+
+    Combined with conditional:
+      revenue ? product { } [ ... ] | product { } [ text: "Enter revenue" { } ]
+      — if revenue exists show calculations, otherwise show prompt.
+
+  UNKNOWN PROPERTIES (passthrough)
+    The compiler does not need to understand all properties. Any property
+    not recognized as Atomos is passed through to the sideend/frontend
+    unchanged, packaged with the atom.
+
+    The sideend sits alongside the frontend — neither behind it nor in front
+    of it. It compiles .atomos, resolves the dependency graph, and delivers
+    resolved atoms with their passthrough properties to the frontend.
+
+    This makes .atomos extensible. Any frontend can define its own property
+    vocabulary. The compiler never needs updating when Graffiti adds new
+    presentation properties.
+
+    Examples of passthrough properties (in { }):
+      style: fuel_cost_display    Graffiti applies named style
+      layout: compact             Graffiti applies layout hint
+      animation: fade_in          Graffiti applies animation
+
+    Style definitions live in the .graffiti file, not in .atomos.
+      function  expression that derives this file's value. omitted = user entered.
+
+  ATLAS
+    A map of maps. Schema-free — keys are data, not schema.
+    Keys and their child maps are dynamic — added and removed at runtime.
+    ports → atlas {
+        Karachi → dictionary {
+            Piraeus: 3590
+        }
+    }
+
+  FUNCTION
+    ƒ = (param: default | fallback, ...) : ReturnType { body }
+    Parameters may be named, positional (RC notation), or mixed.
+    Defaults are full expressions. All functions available in defaults.
+    Return type optional — inferred when absent.
+
+  OPERATORS
+    minimum(ƒ, {captured}, range)     global minimum of ƒ applied over range
+    maximum(ƒ, {captured}, range)     global maximum
+    sum(ƒ, {captured}, range)         sum
+    average(ƒ, {captured}, range)     arithmetic mean
+    median(ƒ, {captured}, range)      middle value
+    count(ƒ, {captured}, range)       count of results
+    apply(ƒ, {captured}, range)       full result collection
+    filter(range, predicate)          subset satisfying predicate
+    reject(range, predicate)          subset not satisfying predicate
+    find(range, predicate)            first result satisfying predicate
+    any(range, predicate)             true if any result satisfies predicate
+    all(range, predicate)             true if all results satisfy predicate
+    Default iteration: along files. Override with :rank.
+
+  ============================================================
+*/
+
+desktop vertical {
+
+    // --- Relations ---
+
+    [ships, ::ship, ::class, ::fuel_cost, ::repair_expense, ::flank_cost, ::economical_cost, ::optimum_speed] → relation {
+
+        files: [
+            ship → text { }
+            class → text { }
+            fuel_cost → numeric { }
+            repair_expense → numeric { }
+            flank_cost → numeric: (fuel_cost: ::fuel_cost) { ... }
+            economical_cost → numeric: (fuel_cost: ::fuel_cost) { ... }
+            optimum_speed → numeric: minimum(ƒ, {fuel_cost: ::fuel_cost}, ship_types::...) { }
+        ]
+
+        data: [
+            { ship: "Pegasus I",   class: "MP-Freighter", fuel_cost: 113.45, repair_expense: 2866560 }
+            { ship: "Pegasus II",  class: "MP-Freighter", fuel_cost: 100,    repair_expense: 0 }
+            { ship: "PegasusIII",  class: "MP-Freighter", fuel_cost: 116,    repair_expense: 0 }
+            { ship: "Pegasus IV",  class: "MP-Freighter", fuel_cost: 86.87,  repair_expense: 0 }
+            { ship: "Pegasus V",   class: "MP-Freighter", fuel_cost: 79.72,  repair_expense: 0 }
+        ]
+    }
+
+    // --- Revenues ---
+
+    revenues → relation {
+        files: [
+            port → text { }
+            destination → text { }
+            revenue → numeric { }
+            timed_contract → numeric { }
+        ]
+
+        data: []
+    }
+
+    // --- Atlas ---
+
+    ports → atlas {
+
+        "Buenos Aires" → dictionary {
+            Marseilles:       6587
+            Lima:             4780
+            "Cape Town":      3789
+            "Dar-Es-Salaam":  6513
+            Singapore:        9423
+        }
+
+        Calcutta → dictionary {
+            Sydney:           6391
+            Rotterdam:        8639
+            Houston:          12103
+        }
+
+        "Cape Town" → dictionary {
+            Sydney:           6808
+            "San Francisco":  10907
+            "Rio de Janeiro": 3411
+            "Buenos Aires":   3789
+        }
+
+        "Dar-Es-Salaam" → dictionary {
+            Marseilles:       5125
+            "Buenos Aires":   6513
+            Sydney:           6687
+            Tokyo:            7502
+        }
+
+        Hamburg → dictionary {
+            "New York":       3577
+            Monrovia:         3951
+            "Hong Kong":      10806
+            Panama:           5399
+            Alexandria:       3800
+        }
+
+        "Hong Kong" → dictionary {
+            Houston:          11563
+            Hamburg:          10806
+            Vancouver:        6686
+            Sydney:           5088
+            Basrah:           5953
+            "Pearl Harbor":   5043
+        }
+
+        Houston → dictionary {
+            Piraeus:          6670
+            Tokyo:            9913
+            "Hong Kong":      11563
+            Calcutta:         12103
+        }
+
+        Karachi → dictionary {
+            Piraeus:          3590
+            Vancouver:        11885
+            "San Francisco":  11595
+            London:           6508
+        }
+
+        Lagos → dictionary {
+            Rotterdam:        4884
+            "Rio de Janeiro": 3206
+            Marseilles:       4908
+        }
+
+        Lima → dictionary {
+            "New York":       3681
+            Vancouver:        5242
+            "Buenos Aires":   4780
+            "Point Hope":     7314
+        }
+
+        Marseilles → dictionary {
+            "Buenos Aires":   6587
+            "Dar-Es-Salaam":  5125
+            Lagos:            4908
+            "New York":       4135
+            Singapore:        7218
+        }
+
+        Panama → dictionary {
+            Hamburg:          5399
+            "New York":       2486
+        }
+
+        Piraeus → dictionary {
+            Karachi:          3590
+            Houston:          6670
+            Basrah:           4305
+        }
+
+        "Point Hope" → dictionary {
+            Vancouver:        2996
+            Lima:             7999
+        }
+
+        "Rio de Janeiro" → dictionary {
+            Lagos:            3206
+            "Cape Town":      3411
+            Sydney:           10159
+            Monrovia:         2734
+        }
+
+        "San Francisco" → dictionary {
+            "Cape Town":      10907
+            London:           8841
+            Singapore:        8340
+            Tokyo:            4733
+            "Pearl Harbor":   2146
+            Karachi:          11595
+        }
+
+        Singapore → dictionary {
+            "San Francisco":  8340
+            Marseilles:       7218
+            "Buenos Aires":   9423
+        }
+
+        Sydney → dictionary {
+            "Cape Town":      6808
+            "Rio de Janeiro": 10159
+            "Hong Kong":      5088
+            Calcutta:         6391
+            "Dar-Es-Salaam":  6687
+        }
+
+        Tokyo → dictionary {
+            "Jebel Dhanna":   7071
+            Houston:          9913
+            "San Francisco":  4733
+            Rotterdam:        11828
+            "Dar-Es-Salaam":  7502
+        }
+
+        Vancouver → dictionary {
+            "Hong Kong":      6686
+            Lima:             5242
+            Karachi:          11885
+            "Point Hope":     6000
+        }
+
+    }
+
+    // --- Port Icons Dictionary ---
+
+    port_icons → dictionary {
+        Alexandria:       "landmark"
+        Basrah:           "port"
+        "Buenos Aires":   "city"
+        Calcutta:         "port"
+        "Cape Town":      "mountain"
+        "Dar-Es-Salaam":  "port"
+        Hamburg:          "city"
+        "Hong Kong":      "city"
+        Houston:          "industry"
+        "Jebel Dhanna":   "port"
+        Karachi:          "port"
+        Lagos:            "port"
+        Lima:             "city"
+        London:           "city"
+        Marseilles:       "city"
+        Monrovia:         "port"
+        "New York":       "city"
+        Panama:           "canal"
+        "Pearl Harbor":   "anchor"
+        Piraeus:          "city"
+        "Point Hope":     "anchor"
+        "Rio de Janeiro": "landmark"
+        Rotterdam:        "city"
+        "San Francisco":  "bridge"
+        Singapore:        "city"
+        Sydney:           "opera"
+        Tokyo:            "city"
+        Vancouver:        "nature"
+    }
+
+    // --- Event Handlers (Graffiti) ---
+
+    ports::key_update! { alert("port updated") }
+    ports::Singapore! { alert("Singapore changed") }
+
+    // --- Ship / Port Selector ---
+
+
+    // cards are products with special rendering semantics. they can be used anywhere a product can, but the sideend/frontend treat them as cards when rendering.
+    // group are layout primitives. they have vertical or horizontal layout, and the sideend/frontend use that to arrange their children. they propagate all signals from their children, so they can be used to compose complex interactive components. 
+    port -> card { alignment: bottom }[
+        shipname -> group horizontal [
+            icon: "ship" { } @ship_icon
+            group vertical [
+                text: "Ship 1" { } @ship_label
+                shipname → popup: ships::ship { } @ship_selector
+            ]
+        ] @ship_card
+
+        group horizontal [
+            shipname ? group vertical [
+                icon: "port" { label: "Port" } @port_icon
+                port -> popup: ports { } @port_selector
+            ]
+        ] @port_card
+    ]
+
+    // --- Info Cards ---
+    group horizontal [
+    // --- Fuel Cost Card ---
+        card horizontal [
+            icon: "fuel" { } @fuel_cost_icon
+            group vertical [
+                text: "Fuel Cost" { } @fuel_cost_label
+                text: ships::ship#shipname@fuel_cost { style: fuel_cost_display } @fuel_cost_value
+            ]
+        ] @fuel_cost_card
+
+        // --- Optimum Speed Card ---
+        card horizontal [
+            icon: "speedometer" { } @speed_icon
+            group vertical [
+                text: "Optimum Speed" { } @speed_label
+                // text: ::s usage: ships::ship#shipname@optimum_speed as s { style: knots_display } @speed_value  // TODO: implement usage: keyword
+                text: ships::ship#shipname@optimum_speed { style: knots_display } @speed_value
+            ]
+        ] @speed_card
+
+        // --- Repair Expense Card ---
+        card horizontal [
+            icon: "repair" { } @repair_icon
+            group vertical [
+                text: "Repair Expense" { } @repair_label
+                text: ships::ship#shipname@repair_expense { style: repair_display } @repair_value
+            ]
+        ] @repair_card
+    ]
+
+    // --- Route Table ---
+
+    'route_table' → product {
+
+        // --- Header ---
+
+        rank {
+            destination { vertical_span: 2 }
+            distance { vertical_span: 2 }
+            "User Inputs" { span: 2 }
+            "Operating & Financials" { span: 4 }
+            "Optimization" { span: 4 }
+        }
+        rank {
+            revenue { }
+            timed_contract { }
+            days { }
+            cost { }
+            profit { }
+            per_day { }
+            optimum_days { }
+            optimum_cost { }
+            optimum_profit { }
+            optimum_per_day { }
+        }
+
+        // --- Rows (driven by selected port's destinations) ---
+
+        routes → port ? correspondence: ports::port#port {
+            rank {
+                destination → product {
+                    icon: port_icons#tuple#destination { } @route_dest_icon
+                    text: tuple#destination { } @route_dest_text
+                } @route_destination
+                distance → numeric: tuple#distance { } @route_distance
+                // revenues::destination#destination finds the rank where destination = current row's destination.
+                // Full compound key (port, destination) requires compound filters — not yet in the notation;
+                // within this correspondence (already scoped to the selected port) destination is sufficient.
+                revenue → text_input: revenues::destination#destination@revenue { } @route_revenue
+                timed? → checkbox: revenues::destination#destination@timed_contract { } @route_timed
+
+                revenue ? product {
+                    days → numeric: ::distance / ships::ship#shipname@flank_cost { } @route_days
+                    cost → numeric: ::days * ship_types::class#class@operating_cost { } @route_cost
+                    profit → numeric: ::revenue - ::cost { } @route_profit
+                    per_day → numeric: ::profit / ::days { } @route_per_day
+                    optimum_days → numeric: ::distance / ships::ship#shipname@optimum_speed { } @route_optimum_days
+                    optimum_cost → numeric: ::optimum_days * ship_types::class#class@operating_cost { } @route_optimum_cost
+                    optimum_profit → numeric: ::revenue - ::optimum_cost { } @route_optimum_profit
+                    optimum_per_day → numeric: ::optimum_profit / ::optimum_days { } @route_optimum_per_day
+                } @route_financials
+            }
+        }
+
+    } @route_table
+}

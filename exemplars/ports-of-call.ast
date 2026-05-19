@@ -1,0 +1,2747 @@
+Document {
+    desktop: Desktop {
+        items: [
+            Atom(
+                Atom {
+                    signals: Signals {
+                        emitted: Some(
+                            Multiple {
+                                base: "ships",
+                                relative: [
+                                    "ship",
+                                    "class",
+                                    "fuel_cost",
+                                    "repair_expense",
+                                    "flank_cost",
+                                    "economical_cost",
+                                    "optimum_speed",
+                                ],
+                            },
+                        ),
+                        received: [],
+                    },
+                    kind: Relation,
+                    property: None,
+                    body: [
+                        FilesSection(
+                            [
+                                Atom {
+                                    signals: Signals {
+                                        emitted: Some(
+                                            Single(
+                                                "ship",
+                                            ),
+                                        ),
+                                        received: [],
+                                    },
+                                    kind: Text,
+                                    property: None,
+                                    body: [],
+                                    alias: None,
+                                },
+                                Atom {
+                                    signals: Signals {
+                                        emitted: Some(
+                                            Single(
+                                                "class",
+                                            ),
+                                        ),
+                                        received: [],
+                                    },
+                                    kind: Text,
+                                    property: None,
+                                    body: [],
+                                    alias: None,
+                                },
+                                Atom {
+                                    signals: Signals {
+                                        emitted: Some(
+                                            Single(
+                                                "fuel_cost",
+                                            ),
+                                        ),
+                                        received: [],
+                                    },
+                                    kind: Numeric,
+                                    property: None,
+                                    body: [],
+                                    alias: None,
+                                },
+                                Atom {
+                                    signals: Signals {
+                                        emitted: Some(
+                                            Single(
+                                                "repair_expense",
+                                            ),
+                                        ),
+                                        received: [],
+                                    },
+                                    kind: Numeric,
+                                    property: None,
+                                    body: [],
+                                    alias: None,
+                                },
+                                Atom {
+                                    signals: Signals {
+                                        emitted: Some(
+                                            Single(
+                                                "flank_cost",
+                                            ),
+                                        ),
+                                        received: [],
+                                    },
+                                    kind: Numeric,
+                                    property: Some(
+                                        ParameterList(
+                                            [
+                                                (
+                                                    "fuel_cost",
+                                                    RelativeSignal(
+                                                        "fuel_cost",
+                                                    ),
+                                                ),
+                                            ],
+                                        ),
+                                    ),
+                                    body: [
+                                        Ellipsis,
+                                    ],
+                                    alias: None,
+                                },
+                                Atom {
+                                    signals: Signals {
+                                        emitted: Some(
+                                            Single(
+                                                "economical_cost",
+                                            ),
+                                        ),
+                                        received: [],
+                                    },
+                                    kind: Numeric,
+                                    property: Some(
+                                        ParameterList(
+                                            [
+                                                (
+                                                    "fuel_cost",
+                                                    RelativeSignal(
+                                                        "fuel_cost",
+                                                    ),
+                                                ),
+                                            ],
+                                        ),
+                                    ),
+                                    body: [
+                                        Ellipsis,
+                                    ],
+                                    alias: None,
+                                },
+                                Atom {
+                                    signals: Signals {
+                                        emitted: Some(
+                                            Single(
+                                                "optimum_speed",
+                                            ),
+                                        ),
+                                        received: [],
+                                    },
+                                    kind: Numeric,
+                                    property: Some(
+                                        FunctionCall {
+                                            name: "minimum",
+                                            args: [
+                                                FunctionRef,
+                                                CaptureMap(
+                                                    [
+                                                        (
+                                                            "fuel_cost",
+                                                            RelativeSignal(
+                                                                "fuel_cost",
+                                                            ),
+                                                        ),
+                                                    ],
+                                                ),
+                                                RelationEllipsis(
+                                                    "ship_types",
+                                                ),
+                                            ],
+                                        },
+                                    ),
+                                    body: [],
+                                    alias: None,
+                                },
+                            ],
+                        ),
+                        DataSection(
+                            [
+                                DataRecord {
+                                    fields: [
+                                        (
+                                            "ship",
+                                            StringLiteral(
+                                                "Pegasus I",
+                                            ),
+                                        ),
+                                        (
+                                            "class",
+                                            StringLiteral(
+                                                "MP-Freighter",
+                                            ),
+                                        ),
+                                        (
+                                            "fuel_cost",
+                                            NumericLiteral(
+                                                "113.45",
+                                            ),
+                                        ),
+                                        (
+                                            "repair_expense",
+                                            NumericLiteral(
+                                                "2866560",
+                                            ),
+                                        ),
+                                    ],
+                                },
+                                DataRecord {
+                                    fields: [
+                                        (
+                                            "ship",
+                                            StringLiteral(
+                                                "Pegasus II",
+                                            ),
+                                        ),
+                                        (
+                                            "class",
+                                            StringLiteral(
+                                                "MP-Freighter",
+                                            ),
+                                        ),
+                                        (
+                                            "fuel_cost",
+                                            NumericLiteral(
+                                                "100",
+                                            ),
+                                        ),
+                                        (
+                                            "repair_expense",
+                                            NumericLiteral(
+                                                "0",
+                                            ),
+                                        ),
+                                    ],
+                                },
+                                DataRecord {
+                                    fields: [
+                                        (
+                                            "ship",
+                                            StringLiteral(
+                                                "PegasusIII",
+                                            ),
+                                        ),
+                                        (
+                                            "class",
+                                            StringLiteral(
+                                                "MP-Freighter",
+                                            ),
+                                        ),
+                                        (
+                                            "fuel_cost",
+                                            NumericLiteral(
+                                                "116",
+                                            ),
+                                        ),
+                                        (
+                                            "repair_expense",
+                                            NumericLiteral(
+                                                "0",
+                                            ),
+                                        ),
+                                    ],
+                                },
+                                DataRecord {
+                                    fields: [
+                                        (
+                                            "ship",
+                                            StringLiteral(
+                                                "Pegasus IV",
+                                            ),
+                                        ),
+                                        (
+                                            "class",
+                                            StringLiteral(
+                                                "MP-Freighter",
+                                            ),
+                                        ),
+                                        (
+                                            "fuel_cost",
+                                            NumericLiteral(
+                                                "86.87",
+                                            ),
+                                        ),
+                                        (
+                                            "repair_expense",
+                                            NumericLiteral(
+                                                "0",
+                                            ),
+                                        ),
+                                    ],
+                                },
+                                DataRecord {
+                                    fields: [
+                                        (
+                                            "ship",
+                                            StringLiteral(
+                                                "Pegasus V",
+                                            ),
+                                        ),
+                                        (
+                                            "class",
+                                            StringLiteral(
+                                                "MP-Freighter",
+                                            ),
+                                        ),
+                                        (
+                                            "fuel_cost",
+                                            NumericLiteral(
+                                                "79.72",
+                                            ),
+                                        ),
+                                        (
+                                            "repair_expense",
+                                            NumericLiteral(
+                                                "0",
+                                            ),
+                                        ),
+                                    ],
+                                },
+                            ],
+                        ),
+                    ],
+                    alias: None,
+                },
+            ),
+            Atom(
+                Atom {
+                    signals: Signals {
+                        emitted: Some(
+                            Single(
+                                "ports",
+                            ),
+                        ),
+                        received: [],
+                    },
+                    kind: Atlas,
+                    property: None,
+                    body: [
+                        Atom(
+                            Atom {
+                                signals: Signals {
+                                    emitted: Some(
+                                        Single(
+                                            "Buenos Aires",
+                                        ),
+                                    ),
+                                    received: [],
+                                },
+                                kind: Dictionary,
+                                property: None,
+                                body: [
+                                    KeyValue(
+                                        KeyValue {
+                                            key: Identifier(
+                                                "Marseilles",
+                                            ),
+                                            value: NumericLiteral(
+                                                "6587",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: Identifier(
+                                                "Lima",
+                                            ),
+                                            value: NumericLiteral(
+                                                "4780",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: StringLiteral(
+                                                "Cape Town",
+                                            ),
+                                            value: NumericLiteral(
+                                                "3789",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: StringLiteral(
+                                                "Dar-Es-Salaam",
+                                            ),
+                                            value: NumericLiteral(
+                                                "6513",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: Identifier(
+                                                "Singapore",
+                                            ),
+                                            value: NumericLiteral(
+                                                "9423",
+                                            ),
+                                        },
+                                    ),
+                                ],
+                                alias: None,
+                            },
+                        ),
+                        Atom(
+                            Atom {
+                                signals: Signals {
+                                    emitted: Some(
+                                        Single(
+                                            "Calcutta",
+                                        ),
+                                    ),
+                                    received: [],
+                                },
+                                kind: Dictionary,
+                                property: None,
+                                body: [
+                                    KeyValue(
+                                        KeyValue {
+                                            key: Identifier(
+                                                "Sydney",
+                                            ),
+                                            value: NumericLiteral(
+                                                "6391",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: Identifier(
+                                                "Rotterdam",
+                                            ),
+                                            value: NumericLiteral(
+                                                "8639",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: Identifier(
+                                                "Houston",
+                                            ),
+                                            value: NumericLiteral(
+                                                "12103",
+                                            ),
+                                        },
+                                    ),
+                                ],
+                                alias: None,
+                            },
+                        ),
+                        Atom(
+                            Atom {
+                                signals: Signals {
+                                    emitted: Some(
+                                        Single(
+                                            "Cape Town",
+                                        ),
+                                    ),
+                                    received: [],
+                                },
+                                kind: Dictionary,
+                                property: None,
+                                body: [
+                                    KeyValue(
+                                        KeyValue {
+                                            key: Identifier(
+                                                "Sydney",
+                                            ),
+                                            value: NumericLiteral(
+                                                "6808",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: StringLiteral(
+                                                "San Francisco",
+                                            ),
+                                            value: NumericLiteral(
+                                                "10907",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: StringLiteral(
+                                                "Rio de Janeiro",
+                                            ),
+                                            value: NumericLiteral(
+                                                "3411",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: StringLiteral(
+                                                "Buenos Aires",
+                                            ),
+                                            value: NumericLiteral(
+                                                "3789",
+                                            ),
+                                        },
+                                    ),
+                                ],
+                                alias: None,
+                            },
+                        ),
+                        Atom(
+                            Atom {
+                                signals: Signals {
+                                    emitted: Some(
+                                        Single(
+                                            "Dar-Es-Salaam",
+                                        ),
+                                    ),
+                                    received: [],
+                                },
+                                kind: Dictionary,
+                                property: None,
+                                body: [
+                                    KeyValue(
+                                        KeyValue {
+                                            key: Identifier(
+                                                "Marseilles",
+                                            ),
+                                            value: NumericLiteral(
+                                                "5125",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: StringLiteral(
+                                                "Buenos Aires",
+                                            ),
+                                            value: NumericLiteral(
+                                                "6513",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: Identifier(
+                                                "Sydney",
+                                            ),
+                                            value: NumericLiteral(
+                                                "6687",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: Identifier(
+                                                "Tokyo",
+                                            ),
+                                            value: NumericLiteral(
+                                                "7502",
+                                            ),
+                                        },
+                                    ),
+                                ],
+                                alias: None,
+                            },
+                        ),
+                        Atom(
+                            Atom {
+                                signals: Signals {
+                                    emitted: Some(
+                                        Single(
+                                            "Hamburg",
+                                        ),
+                                    ),
+                                    received: [],
+                                },
+                                kind: Dictionary,
+                                property: None,
+                                body: [
+                                    KeyValue(
+                                        KeyValue {
+                                            key: StringLiteral(
+                                                "New York",
+                                            ),
+                                            value: NumericLiteral(
+                                                "3577",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: Identifier(
+                                                "Monrovia",
+                                            ),
+                                            value: NumericLiteral(
+                                                "3951",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: StringLiteral(
+                                                "Hong Kong",
+                                            ),
+                                            value: NumericLiteral(
+                                                "10806",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: Identifier(
+                                                "Panama",
+                                            ),
+                                            value: NumericLiteral(
+                                                "5399",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: Identifier(
+                                                "Alexandria",
+                                            ),
+                                            value: NumericLiteral(
+                                                "3800",
+                                            ),
+                                        },
+                                    ),
+                                ],
+                                alias: None,
+                            },
+                        ),
+                        Atom(
+                            Atom {
+                                signals: Signals {
+                                    emitted: Some(
+                                        Single(
+                                            "Hong Kong",
+                                        ),
+                                    ),
+                                    received: [],
+                                },
+                                kind: Dictionary,
+                                property: None,
+                                body: [
+                                    KeyValue(
+                                        KeyValue {
+                                            key: Identifier(
+                                                "Houston",
+                                            ),
+                                            value: NumericLiteral(
+                                                "11563",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: Identifier(
+                                                "Hamburg",
+                                            ),
+                                            value: NumericLiteral(
+                                                "10806",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: Identifier(
+                                                "Vancouver",
+                                            ),
+                                            value: NumericLiteral(
+                                                "6686",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: Identifier(
+                                                "Sydney",
+                                            ),
+                                            value: NumericLiteral(
+                                                "5088",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: Identifier(
+                                                "Basrah",
+                                            ),
+                                            value: NumericLiteral(
+                                                "5953",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: StringLiteral(
+                                                "Pearl Harbor",
+                                            ),
+                                            value: NumericLiteral(
+                                                "5043",
+                                            ),
+                                        },
+                                    ),
+                                ],
+                                alias: None,
+                            },
+                        ),
+                        Atom(
+                            Atom {
+                                signals: Signals {
+                                    emitted: Some(
+                                        Single(
+                                            "Houston",
+                                        ),
+                                    ),
+                                    received: [],
+                                },
+                                kind: Dictionary,
+                                property: None,
+                                body: [
+                                    KeyValue(
+                                        KeyValue {
+                                            key: Identifier(
+                                                "Piraeus",
+                                            ),
+                                            value: NumericLiteral(
+                                                "6670",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: Identifier(
+                                                "Tokyo",
+                                            ),
+                                            value: NumericLiteral(
+                                                "9913",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: StringLiteral(
+                                                "Hong Kong",
+                                            ),
+                                            value: NumericLiteral(
+                                                "11563",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: Identifier(
+                                                "Calcutta",
+                                            ),
+                                            value: NumericLiteral(
+                                                "12103",
+                                            ),
+                                        },
+                                    ),
+                                ],
+                                alias: None,
+                            },
+                        ),
+                        Atom(
+                            Atom {
+                                signals: Signals {
+                                    emitted: Some(
+                                        Single(
+                                            "Karachi",
+                                        ),
+                                    ),
+                                    received: [],
+                                },
+                                kind: Dictionary,
+                                property: None,
+                                body: [
+                                    KeyValue(
+                                        KeyValue {
+                                            key: Identifier(
+                                                "Piraeus",
+                                            ),
+                                            value: NumericLiteral(
+                                                "3590",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: Identifier(
+                                                "Vancouver",
+                                            ),
+                                            value: NumericLiteral(
+                                                "11885",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: StringLiteral(
+                                                "San Francisco",
+                                            ),
+                                            value: NumericLiteral(
+                                                "11595",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: Identifier(
+                                                "London",
+                                            ),
+                                            value: NumericLiteral(
+                                                "6508",
+                                            ),
+                                        },
+                                    ),
+                                ],
+                                alias: None,
+                            },
+                        ),
+                        Atom(
+                            Atom {
+                                signals: Signals {
+                                    emitted: Some(
+                                        Single(
+                                            "Lagos",
+                                        ),
+                                    ),
+                                    received: [],
+                                },
+                                kind: Dictionary,
+                                property: None,
+                                body: [
+                                    KeyValue(
+                                        KeyValue {
+                                            key: Identifier(
+                                                "Rotterdam",
+                                            ),
+                                            value: NumericLiteral(
+                                                "4884",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: StringLiteral(
+                                                "Rio de Janeiro",
+                                            ),
+                                            value: NumericLiteral(
+                                                "3206",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: Identifier(
+                                                "Marseilles",
+                                            ),
+                                            value: NumericLiteral(
+                                                "4908",
+                                            ),
+                                        },
+                                    ),
+                                ],
+                                alias: None,
+                            },
+                        ),
+                        Atom(
+                            Atom {
+                                signals: Signals {
+                                    emitted: Some(
+                                        Single(
+                                            "Lima",
+                                        ),
+                                    ),
+                                    received: [],
+                                },
+                                kind: Dictionary,
+                                property: None,
+                                body: [
+                                    KeyValue(
+                                        KeyValue {
+                                            key: StringLiteral(
+                                                "New York",
+                                            ),
+                                            value: NumericLiteral(
+                                                "3681",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: Identifier(
+                                                "Vancouver",
+                                            ),
+                                            value: NumericLiteral(
+                                                "5242",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: StringLiteral(
+                                                "Buenos Aires",
+                                            ),
+                                            value: NumericLiteral(
+                                                "4780",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: StringLiteral(
+                                                "Point Hope",
+                                            ),
+                                            value: NumericLiteral(
+                                                "7314",
+                                            ),
+                                        },
+                                    ),
+                                ],
+                                alias: None,
+                            },
+                        ),
+                        Atom(
+                            Atom {
+                                signals: Signals {
+                                    emitted: Some(
+                                        Single(
+                                            "Marseilles",
+                                        ),
+                                    ),
+                                    received: [],
+                                },
+                                kind: Dictionary,
+                                property: None,
+                                body: [
+                                    KeyValue(
+                                        KeyValue {
+                                            key: StringLiteral(
+                                                "Buenos Aires",
+                                            ),
+                                            value: NumericLiteral(
+                                                "6587",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: StringLiteral(
+                                                "Dar-Es-Salaam",
+                                            ),
+                                            value: NumericLiteral(
+                                                "5125",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: Identifier(
+                                                "Lagos",
+                                            ),
+                                            value: NumericLiteral(
+                                                "4908",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: StringLiteral(
+                                                "New York",
+                                            ),
+                                            value: NumericLiteral(
+                                                "4135",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: Identifier(
+                                                "Singapore",
+                                            ),
+                                            value: NumericLiteral(
+                                                "7218",
+                                            ),
+                                        },
+                                    ),
+                                ],
+                                alias: None,
+                            },
+                        ),
+                        Atom(
+                            Atom {
+                                signals: Signals {
+                                    emitted: Some(
+                                        Single(
+                                            "Panama",
+                                        ),
+                                    ),
+                                    received: [],
+                                },
+                                kind: Dictionary,
+                                property: None,
+                                body: [
+                                    KeyValue(
+                                        KeyValue {
+                                            key: Identifier(
+                                                "Hamburg",
+                                            ),
+                                            value: NumericLiteral(
+                                                "5399",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: StringLiteral(
+                                                "New York",
+                                            ),
+                                            value: NumericLiteral(
+                                                "2486",
+                                            ),
+                                        },
+                                    ),
+                                ],
+                                alias: None,
+                            },
+                        ),
+                        Atom(
+                            Atom {
+                                signals: Signals {
+                                    emitted: Some(
+                                        Single(
+                                            "Piraeus",
+                                        ),
+                                    ),
+                                    received: [],
+                                },
+                                kind: Dictionary,
+                                property: None,
+                                body: [
+                                    KeyValue(
+                                        KeyValue {
+                                            key: Identifier(
+                                                "Karachi",
+                                            ),
+                                            value: NumericLiteral(
+                                                "3590",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: Identifier(
+                                                "Houston",
+                                            ),
+                                            value: NumericLiteral(
+                                                "6670",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: Identifier(
+                                                "Basrah",
+                                            ),
+                                            value: NumericLiteral(
+                                                "4305",
+                                            ),
+                                        },
+                                    ),
+                                ],
+                                alias: None,
+                            },
+                        ),
+                        Atom(
+                            Atom {
+                                signals: Signals {
+                                    emitted: Some(
+                                        Single(
+                                            "Point Hope",
+                                        ),
+                                    ),
+                                    received: [],
+                                },
+                                kind: Dictionary,
+                                property: None,
+                                body: [
+                                    KeyValue(
+                                        KeyValue {
+                                            key: Identifier(
+                                                "Vancouver",
+                                            ),
+                                            value: NumericLiteral(
+                                                "2996",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: Identifier(
+                                                "Lima",
+                                            ),
+                                            value: NumericLiteral(
+                                                "7999",
+                                            ),
+                                        },
+                                    ),
+                                ],
+                                alias: None,
+                            },
+                        ),
+                        Atom(
+                            Atom {
+                                signals: Signals {
+                                    emitted: Some(
+                                        Single(
+                                            "Rio de Janeiro",
+                                        ),
+                                    ),
+                                    received: [],
+                                },
+                                kind: Dictionary,
+                                property: None,
+                                body: [
+                                    KeyValue(
+                                        KeyValue {
+                                            key: Identifier(
+                                                "Lagos",
+                                            ),
+                                            value: NumericLiteral(
+                                                "3206",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: StringLiteral(
+                                                "Cape Town",
+                                            ),
+                                            value: NumericLiteral(
+                                                "3411",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: Identifier(
+                                                "Sydney",
+                                            ),
+                                            value: NumericLiteral(
+                                                "10159",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: Identifier(
+                                                "Monrovia",
+                                            ),
+                                            value: NumericLiteral(
+                                                "2734",
+                                            ),
+                                        },
+                                    ),
+                                ],
+                                alias: None,
+                            },
+                        ),
+                        Atom(
+                            Atom {
+                                signals: Signals {
+                                    emitted: Some(
+                                        Single(
+                                            "San Francisco",
+                                        ),
+                                    ),
+                                    received: [],
+                                },
+                                kind: Dictionary,
+                                property: None,
+                                body: [
+                                    KeyValue(
+                                        KeyValue {
+                                            key: StringLiteral(
+                                                "Cape Town",
+                                            ),
+                                            value: NumericLiteral(
+                                                "10907",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: Identifier(
+                                                "London",
+                                            ),
+                                            value: NumericLiteral(
+                                                "8841",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: Identifier(
+                                                "Singapore",
+                                            ),
+                                            value: NumericLiteral(
+                                                "8340",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: Identifier(
+                                                "Tokyo",
+                                            ),
+                                            value: NumericLiteral(
+                                                "4733",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: StringLiteral(
+                                                "Pearl Harbor",
+                                            ),
+                                            value: NumericLiteral(
+                                                "2146",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: Identifier(
+                                                "Karachi",
+                                            ),
+                                            value: NumericLiteral(
+                                                "11595",
+                                            ),
+                                        },
+                                    ),
+                                ],
+                                alias: None,
+                            },
+                        ),
+                        Atom(
+                            Atom {
+                                signals: Signals {
+                                    emitted: Some(
+                                        Single(
+                                            "Singapore",
+                                        ),
+                                    ),
+                                    received: [],
+                                },
+                                kind: Dictionary,
+                                property: None,
+                                body: [
+                                    KeyValue(
+                                        KeyValue {
+                                            key: StringLiteral(
+                                                "San Francisco",
+                                            ),
+                                            value: NumericLiteral(
+                                                "8340",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: Identifier(
+                                                "Marseilles",
+                                            ),
+                                            value: NumericLiteral(
+                                                "7218",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: StringLiteral(
+                                                "Buenos Aires",
+                                            ),
+                                            value: NumericLiteral(
+                                                "9423",
+                                            ),
+                                        },
+                                    ),
+                                ],
+                                alias: None,
+                            },
+                        ),
+                        Atom(
+                            Atom {
+                                signals: Signals {
+                                    emitted: Some(
+                                        Single(
+                                            "Sydney",
+                                        ),
+                                    ),
+                                    received: [],
+                                },
+                                kind: Dictionary,
+                                property: None,
+                                body: [
+                                    KeyValue(
+                                        KeyValue {
+                                            key: StringLiteral(
+                                                "Cape Town",
+                                            ),
+                                            value: NumericLiteral(
+                                                "6808",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: StringLiteral(
+                                                "Rio de Janeiro",
+                                            ),
+                                            value: NumericLiteral(
+                                                "10159",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: StringLiteral(
+                                                "Hong Kong",
+                                            ),
+                                            value: NumericLiteral(
+                                                "5088",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: Identifier(
+                                                "Calcutta",
+                                            ),
+                                            value: NumericLiteral(
+                                                "6391",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: StringLiteral(
+                                                "Dar-Es-Salaam",
+                                            ),
+                                            value: NumericLiteral(
+                                                "6687",
+                                            ),
+                                        },
+                                    ),
+                                ],
+                                alias: None,
+                            },
+                        ),
+                        Atom(
+                            Atom {
+                                signals: Signals {
+                                    emitted: Some(
+                                        Single(
+                                            "Tokyo",
+                                        ),
+                                    ),
+                                    received: [],
+                                },
+                                kind: Dictionary,
+                                property: None,
+                                body: [
+                                    KeyValue(
+                                        KeyValue {
+                                            key: StringLiteral(
+                                                "Jebel Dhanna",
+                                            ),
+                                            value: NumericLiteral(
+                                                "7071",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: Identifier(
+                                                "Houston",
+                                            ),
+                                            value: NumericLiteral(
+                                                "9913",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: StringLiteral(
+                                                "San Francisco",
+                                            ),
+                                            value: NumericLiteral(
+                                                "4733",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: Identifier(
+                                                "Rotterdam",
+                                            ),
+                                            value: NumericLiteral(
+                                                "11828",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: StringLiteral(
+                                                "Dar-Es-Salaam",
+                                            ),
+                                            value: NumericLiteral(
+                                                "7502",
+                                            ),
+                                        },
+                                    ),
+                                ],
+                                alias: None,
+                            },
+                        ),
+                        Atom(
+                            Atom {
+                                signals: Signals {
+                                    emitted: Some(
+                                        Single(
+                                            "Vancouver",
+                                        ),
+                                    ),
+                                    received: [],
+                                },
+                                kind: Dictionary,
+                                property: None,
+                                body: [
+                                    KeyValue(
+                                        KeyValue {
+                                            key: StringLiteral(
+                                                "Hong Kong",
+                                            ),
+                                            value: NumericLiteral(
+                                                "6686",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: Identifier(
+                                                "Lima",
+                                            ),
+                                            value: NumericLiteral(
+                                                "5242",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: Identifier(
+                                                "Karachi",
+                                            ),
+                                            value: NumericLiteral(
+                                                "11885",
+                                            ),
+                                        },
+                                    ),
+                                    KeyValue(
+                                        KeyValue {
+                                            key: StringLiteral(
+                                                "Point Hope",
+                                            ),
+                                            value: NumericLiteral(
+                                                "6000",
+                                            ),
+                                        },
+                                    ),
+                                ],
+                                alias: None,
+                            },
+                        ),
+                    ],
+                    alias: None,
+                },
+            ),
+            Atom(
+                Atom {
+                    signals: Signals {
+                        emitted: Some(
+                            Single(
+                                "port_icons",
+                            ),
+                        ),
+                        received: [],
+                    },
+                    kind: Dictionary,
+                    property: None,
+                    body: [
+                        KeyValue(
+                            KeyValue {
+                                key: StringLiteral(
+                                    "Buenos Aires",
+                                ),
+                                value: StringLiteral(
+                                    "city",
+                                ),
+                            },
+                        ),
+                        KeyValue(
+                            KeyValue {
+                                key: Identifier(
+                                    "Calcutta",
+                                ),
+                                value: StringLiteral(
+                                    "port",
+                                ),
+                            },
+                        ),
+                        KeyValue(
+                            KeyValue {
+                                key: StringLiteral(
+                                    "Cape Town",
+                                ),
+                                value: StringLiteral(
+                                    "mountain",
+                                ),
+                            },
+                        ),
+                        KeyValue(
+                            KeyValue {
+                                key: StringLiteral(
+                                    "Dar-Es-Salaam",
+                                ),
+                                value: StringLiteral(
+                                    "port",
+                                ),
+                            },
+                        ),
+                        KeyValue(
+                            KeyValue {
+                                key: Identifier(
+                                    "Hamburg",
+                                ),
+                                value: StringLiteral(
+                                    "city",
+                                ),
+                            },
+                        ),
+                        KeyValue(
+                            KeyValue {
+                                key: StringLiteral(
+                                    "Hong Kong",
+                                ),
+                                value: StringLiteral(
+                                    "city",
+                                ),
+                            },
+                        ),
+                        KeyValue(
+                            KeyValue {
+                                key: Identifier(
+                                    "Houston",
+                                ),
+                                value: StringLiteral(
+                                    "industry",
+                                ),
+                            },
+                        ),
+                        KeyValue(
+                            KeyValue {
+                                key: Identifier(
+                                    "Karachi",
+                                ),
+                                value: StringLiteral(
+                                    "port",
+                                ),
+                            },
+                        ),
+                        KeyValue(
+                            KeyValue {
+                                key: Identifier(
+                                    "Lagos",
+                                ),
+                                value: StringLiteral(
+                                    "port",
+                                ),
+                            },
+                        ),
+                        KeyValue(
+                            KeyValue {
+                                key: Identifier(
+                                    "Lima",
+                                ),
+                                value: StringLiteral(
+                                    "city",
+                                ),
+                            },
+                        ),
+                        KeyValue(
+                            KeyValue {
+                                key: Identifier(
+                                    "Marseilles",
+                                ),
+                                value: StringLiteral(
+                                    "city",
+                                ),
+                            },
+                        ),
+                        KeyValue(
+                            KeyValue {
+                                key: Identifier(
+                                    "Panama",
+                                ),
+                                value: StringLiteral(
+                                    "canal",
+                                ),
+                            },
+                        ),
+                        KeyValue(
+                            KeyValue {
+                                key: Identifier(
+                                    "Piraeus",
+                                ),
+                                value: StringLiteral(
+                                    "city",
+                                ),
+                            },
+                        ),
+                        KeyValue(
+                            KeyValue {
+                                key: StringLiteral(
+                                    "Point Hope",
+                                ),
+                                value: StringLiteral(
+                                    "anchor",
+                                ),
+                            },
+                        ),
+                        KeyValue(
+                            KeyValue {
+                                key: StringLiteral(
+                                    "Rio de Janeiro",
+                                ),
+                                value: StringLiteral(
+                                    "landmark",
+                                ),
+                            },
+                        ),
+                        KeyValue(
+                            KeyValue {
+                                key: StringLiteral(
+                                    "San Francisco",
+                                ),
+                                value: StringLiteral(
+                                    "bridge",
+                                ),
+                            },
+                        ),
+                        KeyValue(
+                            KeyValue {
+                                key: Identifier(
+                                    "Singapore",
+                                ),
+                                value: StringLiteral(
+                                    "city",
+                                ),
+                            },
+                        ),
+                        KeyValue(
+                            KeyValue {
+                                key: Identifier(
+                                    "Sydney",
+                                ),
+                                value: StringLiteral(
+                                    "opera",
+                                ),
+                            },
+                        ),
+                        KeyValue(
+                            KeyValue {
+                                key: Identifier(
+                                    "Tokyo",
+                                ),
+                                value: StringLiteral(
+                                    "city",
+                                ),
+                            },
+                        ),
+                        KeyValue(
+                            KeyValue {
+                                key: Identifier(
+                                    "Vancouver",
+                                ),
+                                value: StringLiteral(
+                                    "nature",
+                                ),
+                            },
+                        ),
+                    ],
+                    alias: None,
+                },
+            ),
+            EventHandler {
+                signal: RelationFile {
+                    relation: "ports",
+                    file: "key_update",
+                },
+                body: [
+                    Call {
+                        name: "alert",
+                        args: [
+                            StringLiteral(
+                                "port updated",
+                            ),
+                        ],
+                    },
+                ],
+            },
+            EventHandler {
+                signal: RelationFile {
+                    relation: "ports",
+                    file: "Singapore",
+                },
+                body: [
+                    Call {
+                        name: "alert",
+                        args: [
+                            StringLiteral(
+                                "Singapore changed",
+                            ),
+                        ],
+                    },
+                ],
+            },
+            Atom(
+                Atom {
+                    signals: Signals {
+                        emitted: None,
+                        received: [],
+                    },
+                    kind: Icon,
+                    property: Some(
+                        StringLiteral(
+                            "ship",
+                        ),
+                    ),
+                    body: [],
+                    alias: Some(
+                        Alias(
+                            "ship_icon",
+                        ),
+                    ),
+                },
+            ),
+            Atom(
+                Atom {
+                    signals: Signals {
+                        emitted: None,
+                        received: [],
+                    },
+                    kind: Text,
+                    property: Some(
+                        StringLiteral(
+                            "Ship 1",
+                        ),
+                    ),
+                    body: [],
+                    alias: Some(
+                        Alias(
+                            "ship_label",
+                        ),
+                    ),
+                },
+            ),
+            Atom(
+                Atom {
+                    signals: Signals {
+                        emitted: Some(
+                            Single(
+                                "shipname",
+                            ),
+                        ),
+                        received: [],
+                    },
+                    kind: Popup,
+                    property: Some(
+                        RelationPath {
+                            relation: "ships",
+                            file: "ship",
+                        },
+                    ),
+                    body: [],
+                    alias: Some(
+                        Alias(
+                            "ship_selector",
+                        ),
+                    ),
+                },
+            ),
+            Atom(
+                Atom {
+                    signals: Signals {
+                        emitted: Some(
+                            Single(
+                                "port",
+                            ),
+                        ),
+                        received: [],
+                    },
+                    kind: Popup,
+                    property: Some(
+                        Identifier(
+                            "ports",
+                        ),
+                    ),
+                    body: [],
+                    alias: Some(
+                        Alias(
+                            "port_selector",
+                        ),
+                    ),
+                },
+            ),
+            Atom(
+                Atom {
+                    signals: Signals {
+                        emitted: None,
+                        received: [],
+                    },
+                    kind: Icon,
+                    property: Some(
+                        StringLiteral(
+                            "fuel",
+                        ),
+                    ),
+                    body: [],
+                    alias: Some(
+                        Alias(
+                            "fuel_cost_icon",
+                        ),
+                    ),
+                },
+            ),
+            Atom(
+                Atom {
+                    signals: Signals {
+                        emitted: None,
+                        received: [],
+                    },
+                    kind: Text,
+                    property: Some(
+                        StringLiteral(
+                            "Fuel Cost",
+                        ),
+                    ),
+                    body: [],
+                    alias: Some(
+                        Alias(
+                            "fuel_cost_label",
+                        ),
+                    ),
+                },
+            ),
+            Atom(
+                Atom {
+                    signals: Signals {
+                        emitted: None,
+                        received: [],
+                    },
+                    kind: Text,
+                    property: Some(
+                        CorrespondencePath {
+                            relation: "ships",
+                            file: Some(
+                                "ship",
+                            ),
+                            filter: Signal(
+                                "shipname",
+                            ),
+                            field: Some(
+                                "fuel_cost",
+                            ),
+                        },
+                    ),
+                    body: [
+                        KeyValue(
+                            KeyValue {
+                                key: Identifier(
+                                    "style",
+                                ),
+                                value: Identifier(
+                                    "fuel_cost_display",
+                                ),
+                            },
+                        ),
+                    ],
+                    alias: Some(
+                        Alias(
+                            "fuel_cost_value",
+                        ),
+                    ),
+                },
+            ),
+            Atom(
+                Atom {
+                    signals: Signals {
+                        emitted: None,
+                        received: [],
+                    },
+                    kind: Icon,
+                    property: Some(
+                        StringLiteral(
+                            "speedometer",
+                        ),
+                    ),
+                    body: [],
+                    alias: Some(
+                        Alias(
+                            "speed_icon",
+                        ),
+                    ),
+                },
+            ),
+            Atom(
+                Atom {
+                    signals: Signals {
+                        emitted: None,
+                        received: [],
+                    },
+                    kind: Text,
+                    property: Some(
+                        StringLiteral(
+                            "Optimum Speed",
+                        ),
+                    ),
+                    body: [],
+                    alias: Some(
+                        Alias(
+                            "speed_label",
+                        ),
+                    ),
+                },
+            ),
+            Atom(
+                Atom {
+                    signals: Signals {
+                        emitted: None,
+                        received: [],
+                    },
+                    kind: Text,
+                    property: Some(
+                        CorrespondencePath {
+                            relation: "ships",
+                            file: Some(
+                                "ship",
+                            ),
+                            filter: Signal(
+                                "shipname",
+                            ),
+                            field: Some(
+                                "optimum_speed",
+                            ),
+                        },
+                    ),
+                    body: [
+                        KeyValue(
+                            KeyValue {
+                                key: Identifier(
+                                    "style",
+                                ),
+                                value: Identifier(
+                                    "knots_display",
+                                ),
+                            },
+                        ),
+                    ],
+                    alias: Some(
+                        Alias(
+                            "speed_value",
+                        ),
+                    ),
+                },
+            ),
+            Atom(
+                Atom {
+                    signals: Signals {
+                        emitted: None,
+                        received: [],
+                    },
+                    kind: Icon,
+                    property: Some(
+                        StringLiteral(
+                            "repair",
+                        ),
+                    ),
+                    body: [],
+                    alias: Some(
+                        Alias(
+                            "repair_icon",
+                        ),
+                    ),
+                },
+            ),
+            Atom(
+                Atom {
+                    signals: Signals {
+                        emitted: None,
+                        received: [],
+                    },
+                    kind: Text,
+                    property: Some(
+                        StringLiteral(
+                            "Repair Expense",
+                        ),
+                    ),
+                    body: [],
+                    alias: Some(
+                        Alias(
+                            "repair_label",
+                        ),
+                    ),
+                },
+            ),
+            Atom(
+                Atom {
+                    signals: Signals {
+                        emitted: None,
+                        received: [],
+                    },
+                    kind: Text,
+                    property: Some(
+                        CorrespondencePath {
+                            relation: "ships",
+                            file: Some(
+                                "ship",
+                            ),
+                            filter: Signal(
+                                "shipname",
+                            ),
+                            field: Some(
+                                "repair_expense",
+                            ),
+                        },
+                    ),
+                    body: [
+                        KeyValue(
+                            KeyValue {
+                                key: Identifier(
+                                    "style",
+                                ),
+                                value: Identifier(
+                                    "repair_display",
+                                ),
+                            },
+                        ),
+                    ],
+                    alias: Some(
+                        Alias(
+                            "repair_value",
+                        ),
+                    ),
+                },
+            ),
+            Atom(
+                Atom {
+                    signals: Signals {
+                        emitted: Some(
+                            Single(
+                                "route_table",
+                            ),
+                        ),
+                        received: [],
+                    },
+                    kind: Product,
+                    property: None,
+                    body: [
+                        Atom(
+                            Atom {
+                                signals: Signals {
+                                    emitted: None,
+                                    received: [],
+                                },
+                                kind: Rank,
+                                property: None,
+                                body: [
+                                    RankEntry(
+                                        RankEntry {
+                                            name: Identifier(
+                                                "destination",
+                                            ),
+                                            properties: [
+                                                (
+                                                    "vertical_span",
+                                                    NumericLiteral(
+                                                        "2",
+                                                    ),
+                                                ),
+                                            ],
+                                        },
+                                    ),
+                                    RankEntry(
+                                        RankEntry {
+                                            name: Identifier(
+                                                "distance",
+                                            ),
+                                            properties: [
+                                                (
+                                                    "vertical_span",
+                                                    NumericLiteral(
+                                                        "2",
+                                                    ),
+                                                ),
+                                            ],
+                                        },
+                                    ),
+                                    RankEntry(
+                                        RankEntry {
+                                            name: StringLiteral(
+                                                "User Inputs",
+                                            ),
+                                            properties: [
+                                                (
+                                                    "span",
+                                                    NumericLiteral(
+                                                        "2",
+                                                    ),
+                                                ),
+                                            ],
+                                        },
+                                    ),
+                                    RankEntry(
+                                        RankEntry {
+                                            name: StringLiteral(
+                                                "Operating & Financials",
+                                            ),
+                                            properties: [
+                                                (
+                                                    "span",
+                                                    NumericLiteral(
+                                                        "4",
+                                                    ),
+                                                ),
+                                            ],
+                                        },
+                                    ),
+                                    RankEntry(
+                                        RankEntry {
+                                            name: StringLiteral(
+                                                "Optimization",
+                                            ),
+                                            properties: [
+                                                (
+                                                    "span",
+                                                    NumericLiteral(
+                                                        "4",
+                                                    ),
+                                                ),
+                                            ],
+                                        },
+                                    ),
+                                ],
+                                alias: None,
+                            },
+                        ),
+                        Atom(
+                            Atom {
+                                signals: Signals {
+                                    emitted: None,
+                                    received: [],
+                                },
+                                kind: Rank,
+                                property: None,
+                                body: [
+                                    RankEntry(
+                                        RankEntry {
+                                            name: Identifier(
+                                                "revenue",
+                                            ),
+                                            properties: [],
+                                        },
+                                    ),
+                                    RankEntry(
+                                        RankEntry {
+                                            name: Identifier(
+                                                "timed_contract",
+                                            ),
+                                            properties: [],
+                                        },
+                                    ),
+                                    RankEntry(
+                                        RankEntry {
+                                            name: Identifier(
+                                                "days",
+                                            ),
+                                            properties: [],
+                                        },
+                                    ),
+                                    RankEntry(
+                                        RankEntry {
+                                            name: Identifier(
+                                                "cost",
+                                            ),
+                                            properties: [],
+                                        },
+                                    ),
+                                    RankEntry(
+                                        RankEntry {
+                                            name: Identifier(
+                                                "profit",
+                                            ),
+                                            properties: [],
+                                        },
+                                    ),
+                                    RankEntry(
+                                        RankEntry {
+                                            name: Identifier(
+                                                "per_day",
+                                            ),
+                                            properties: [],
+                                        },
+                                    ),
+                                    RankEntry(
+                                        RankEntry {
+                                            name: Identifier(
+                                                "optimum_days",
+                                            ),
+                                            properties: [],
+                                        },
+                                    ),
+                                    RankEntry(
+                                        RankEntry {
+                                            name: Identifier(
+                                                "optimum_cost",
+                                            ),
+                                            properties: [],
+                                        },
+                                    ),
+                                    RankEntry(
+                                        RankEntry {
+                                            name: Identifier(
+                                                "optimum_profit",
+                                            ),
+                                            properties: [],
+                                        },
+                                    ),
+                                    RankEntry(
+                                        RankEntry {
+                                            name: Identifier(
+                                                "optimum_per_day",
+                                            ),
+                                            properties: [],
+                                        },
+                                    ),
+                                ],
+                                alias: None,
+                            },
+                        ),
+                        Atom(
+                            Atom {
+                                signals: Signals {
+                                    emitted: Some(
+                                        Single(
+                                            "routes",
+                                        ),
+                                    ),
+                                    received: [],
+                                },
+                                kind: Correspondence,
+                                property: Some(
+                                    CorrespondencePath {
+                                        relation: "ports",
+                                        file: Some(
+                                            "port",
+                                        ),
+                                        filter: Signal(
+                                            "port",
+                                        ),
+                                        field: None,
+                                    },
+                                ),
+                                body: [
+                                    Atom(
+                                        Atom {
+                                            signals: Signals {
+                                                emitted: None,
+                                                received: [],
+                                            },
+                                            kind: Rank,
+                                            property: None,
+                                            body: [
+                                                Atom(
+                                                    Atom {
+                                                        signals: Signals {
+                                                            emitted: Some(
+                                                                Single(
+                                                                    "destination",
+                                                                ),
+                                                            ),
+                                                            received: [],
+                                                        },
+                                                        kind: Product,
+                                                        property: None,
+                                                        body: [
+                                                            Atom(
+                                                                Atom {
+                                                                    signals: Signals {
+                                                                        emitted: None,
+                                                                        received: [],
+                                                                    },
+                                                                    kind: Icon,
+                                                                    property: Some(
+                                                                        CorrespondencePath {
+                                                                            relation: "port_icons",
+                                                                            file: None,
+                                                                            filter: TupleField(
+                                                                                "destination",
+                                                                            ),
+                                                                            field: None,
+                                                                        },
+                                                                    ),
+                                                                    body: [],
+                                                                    alias: Some(
+                                                                        Alias(
+                                                                            "route_dest_icon",
+                                                                        ),
+                                                                    ),
+                                                                },
+                                                            ),
+                                                            Atom(
+                                                                Atom {
+                                                                    signals: Signals {
+                                                                        emitted: None,
+                                                                        received: [],
+                                                                    },
+                                                                    kind: Text,
+                                                                    property: Some(
+                                                                        CorrespondencePath {
+                                                                            relation: "tuple",
+                                                                            file: None,
+                                                                            filter: Signal(
+                                                                                "destination",
+                                                                            ),
+                                                                            field: None,
+                                                                        },
+                                                                    ),
+                                                                    body: [],
+                                                                    alias: Some(
+                                                                        Alias(
+                                                                            "route_dest_text",
+                                                                        ),
+                                                                    ),
+                                                                },
+                                                            ),
+                                                        ],
+                                                        alias: Some(
+                                                            Alias(
+                                                                "route_destination",
+                                                            ),
+                                                        ),
+                                                    },
+                                                ),
+                                                Atom(
+                                                    Atom {
+                                                        signals: Signals {
+                                                            emitted: Some(
+                                                                Single(
+                                                                    "distance",
+                                                                ),
+                                                            ),
+                                                            received: [],
+                                                        },
+                                                        kind: Numeric,
+                                                        property: Some(
+                                                            CorrespondencePath {
+                                                                relation: "tuple",
+                                                                file: None,
+                                                                filter: Signal(
+                                                                    "distance",
+                                                                ),
+                                                                field: None,
+                                                            },
+                                                        ),
+                                                        body: [],
+                                                        alias: Some(
+                                                            Alias(
+                                                                "route_distance",
+                                                            ),
+                                                        ),
+                                                    },
+                                                ),
+                                                Atom(
+                                                    Atom {
+                                                        signals: Signals {
+                                                            emitted: Some(
+                                                                Single(
+                                                                    "revenue",
+                                                                ),
+                                                            ),
+                                                            received: [],
+                                                        },
+                                                        kind: TextInput,
+                                                        property: None,
+                                                        body: [],
+                                                        alias: Some(
+                                                            Alias(
+                                                                "route_revenue",
+                                                            ),
+                                                        ),
+                                                    },
+                                                ),
+                                                Atom(
+                                                    Atom {
+                                                        signals: Signals {
+                                                            emitted: Some(
+                                                                Single(
+                                                                    "timed?",
+                                                                ),
+                                                            ),
+                                                            received: [],
+                                                        },
+                                                        kind: Checkbox,
+                                                        property: None,
+                                                        body: [],
+                                                        alias: Some(
+                                                            Alias(
+                                                                "route_timed",
+                                                            ),
+                                                        ),
+                                                    },
+                                                ),
+                                                Conditional {
+                                                    condition: "revenue",
+                                                    consequent: Atom {
+                                                        signals: Signals {
+                                                            emitted: None,
+                                                            received: [],
+                                                        },
+                                                        kind: Product,
+                                                        property: None,
+                                                        body: [
+                                                            Atom(
+                                                                Atom {
+                                                                    signals: Signals {
+                                                                        emitted: Some(
+                                                                            Single(
+                                                                                "days",
+                                                                            ),
+                                                                        ),
+                                                                        received: [],
+                                                                    },
+                                                                    kind: Numeric,
+                                                                    property: Some(
+                                                                        BinaryExpression {
+                                                                            left: RelativeSignal(
+                                                                                "distance",
+                                                                            ),
+                                                                            operator: Divide,
+                                                                            right: CorrespondencePath {
+                                                                                relation: "ships",
+                                                                                file: Some(
+                                                                                    "ship",
+                                                                                ),
+                                                                                filter: Signal(
+                                                                                    "shipname",
+                                                                                ),
+                                                                                field: Some(
+                                                                                    "flank_cost",
+                                                                                ),
+                                                                            },
+                                                                        },
+                                                                    ),
+                                                                    body: [],
+                                                                    alias: Some(
+                                                                        Alias(
+                                                                            "route_days",
+                                                                        ),
+                                                                    ),
+                                                                },
+                                                            ),
+                                                            Atom(
+                                                                Atom {
+                                                                    signals: Signals {
+                                                                        emitted: Some(
+                                                                            Single(
+                                                                                "cost",
+                                                                            ),
+                                                                        ),
+                                                                        received: [],
+                                                                    },
+                                                                    kind: Numeric,
+                                                                    property: Some(
+                                                                        BinaryExpression {
+                                                                            left: RelativeSignal(
+                                                                                "days",
+                                                                            ),
+                                                                            operator: Multiply,
+                                                                            right: CorrespondencePath {
+                                                                                relation: "ship_types",
+                                                                                file: Some(
+                                                                                    "class",
+                                                                                ),
+                                                                                filter: Signal(
+                                                                                    "class",
+                                                                                ),
+                                                                                field: Some(
+                                                                                    "operating_cost",
+                                                                                ),
+                                                                            },
+                                                                        },
+                                                                    ),
+                                                                    body: [],
+                                                                    alias: Some(
+                                                                        Alias(
+                                                                            "route_cost",
+                                                                        ),
+                                                                    ),
+                                                                },
+                                                            ),
+                                                            Atom(
+                                                                Atom {
+                                                                    signals: Signals {
+                                                                        emitted: Some(
+                                                                            Single(
+                                                                                "profit",
+                                                                            ),
+                                                                        ),
+                                                                        received: [],
+                                                                    },
+                                                                    kind: Numeric,
+                                                                    property: Some(
+                                                                        BinaryExpression {
+                                                                            left: RelativeSignal(
+                                                                                "revenue",
+                                                                            ),
+                                                                            operator: Subtract,
+                                                                            right: RelativeSignal(
+                                                                                "cost",
+                                                                            ),
+                                                                        },
+                                                                    ),
+                                                                    body: [],
+                                                                    alias: Some(
+                                                                        Alias(
+                                                                            "route_profit",
+                                                                        ),
+                                                                    ),
+                                                                },
+                                                            ),
+                                                            Atom(
+                                                                Atom {
+                                                                    signals: Signals {
+                                                                        emitted: Some(
+                                                                            Single(
+                                                                                "per_day",
+                                                                            ),
+                                                                        ),
+                                                                        received: [],
+                                                                    },
+                                                                    kind: Numeric,
+                                                                    property: Some(
+                                                                        BinaryExpression {
+                                                                            left: RelativeSignal(
+                                                                                "profit",
+                                                                            ),
+                                                                            operator: Divide,
+                                                                            right: RelativeSignal(
+                                                                                "days",
+                                                                            ),
+                                                                        },
+                                                                    ),
+                                                                    body: [],
+                                                                    alias: Some(
+                                                                        Alias(
+                                                                            "route_per_day",
+                                                                        ),
+                                                                    ),
+                                                                },
+                                                            ),
+                                                            Atom(
+                                                                Atom {
+                                                                    signals: Signals {
+                                                                        emitted: Some(
+                                                                            Single(
+                                                                                "optimum_days",
+                                                                            ),
+                                                                        ),
+                                                                        received: [],
+                                                                    },
+                                                                    kind: Numeric,
+                                                                    property: Some(
+                                                                        BinaryExpression {
+                                                                            left: RelativeSignal(
+                                                                                "distance",
+                                                                            ),
+                                                                            operator: Divide,
+                                                                            right: CorrespondencePath {
+                                                                                relation: "ships",
+                                                                                file: Some(
+                                                                                    "ship",
+                                                                                ),
+                                                                                filter: Signal(
+                                                                                    "shipname",
+                                                                                ),
+                                                                                field: Some(
+                                                                                    "optimum_speed",
+                                                                                ),
+                                                                            },
+                                                                        },
+                                                                    ),
+                                                                    body: [],
+                                                                    alias: Some(
+                                                                        Alias(
+                                                                            "route_optimum_days",
+                                                                        ),
+                                                                    ),
+                                                                },
+                                                            ),
+                                                            Atom(
+                                                                Atom {
+                                                                    signals: Signals {
+                                                                        emitted: Some(
+                                                                            Single(
+                                                                                "optimum_cost",
+                                                                            ),
+                                                                        ),
+                                                                        received: [],
+                                                                    },
+                                                                    kind: Numeric,
+                                                                    property: Some(
+                                                                        BinaryExpression {
+                                                                            left: RelativeSignal(
+                                                                                "optimum_days",
+                                                                            ),
+                                                                            operator: Multiply,
+                                                                            right: CorrespondencePath {
+                                                                                relation: "ship_types",
+                                                                                file: Some(
+                                                                                    "class",
+                                                                                ),
+                                                                                filter: Signal(
+                                                                                    "class",
+                                                                                ),
+                                                                                field: Some(
+                                                                                    "operating_cost",
+                                                                                ),
+                                                                            },
+                                                                        },
+                                                                    ),
+                                                                    body: [],
+                                                                    alias: Some(
+                                                                        Alias(
+                                                                            "route_optimum_cost",
+                                                                        ),
+                                                                    ),
+                                                                },
+                                                            ),
+                                                            Atom(
+                                                                Atom {
+                                                                    signals: Signals {
+                                                                        emitted: Some(
+                                                                            Single(
+                                                                                "optimum_profit",
+                                                                            ),
+                                                                        ),
+                                                                        received: [],
+                                                                    },
+                                                                    kind: Numeric,
+                                                                    property: Some(
+                                                                        BinaryExpression {
+                                                                            left: RelativeSignal(
+                                                                                "revenue",
+                                                                            ),
+                                                                            operator: Subtract,
+                                                                            right: RelativeSignal(
+                                                                                "optimum_cost",
+                                                                            ),
+                                                                        },
+                                                                    ),
+                                                                    body: [],
+                                                                    alias: Some(
+                                                                        Alias(
+                                                                            "route_optimum_profit",
+                                                                        ),
+                                                                    ),
+                                                                },
+                                                            ),
+                                                            Atom(
+                                                                Atom {
+                                                                    signals: Signals {
+                                                                        emitted: Some(
+                                                                            Single(
+                                                                                "optimum_per_day",
+                                                                            ),
+                                                                        ),
+                                                                        received: [],
+                                                                    },
+                                                                    kind: Numeric,
+                                                                    property: Some(
+                                                                        BinaryExpression {
+                                                                            left: RelativeSignal(
+                                                                                "optimum_profit",
+                                                                            ),
+                                                                            operator: Divide,
+                                                                            right: RelativeSignal(
+                                                                                "optimum_days",
+                                                                            ),
+                                                                        },
+                                                                    ),
+                                                                    body: [],
+                                                                    alias: Some(
+                                                                        Alias(
+                                                                            "route_optimum_per_day",
+                                                                        ),
+                                                                    ),
+                                                                },
+                                                            ),
+                                                        ],
+                                                        alias: Some(
+                                                            Alias(
+                                                                "route_financials",
+                                                            ),
+                                                        ),
+                                                    },
+                                                    alternative: None,
+                                                },
+                                            ],
+                                            alias: None,
+                                        },
+                                    ),
+                                ],
+                                alias: None,
+                            },
+                        ),
+                    ],
+                    alias: Some(
+                        Alias(
+                            "route_table",
+                        ),
+                    ),
+                },
+            ),
+        ],
+    },
+}

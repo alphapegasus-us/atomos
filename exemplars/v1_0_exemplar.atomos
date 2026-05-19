@@ -1,0 +1,28 @@
+//# lang en
+//# version 0.0.1
+
+desktop¹⁷ {
+    colors → dictionary {
+        red:   "Red"
+        green: "Green"
+        blue:  "Blue"
+    }
+
+    selection → popup: colors { } @color_picker
+    
+    display → text: ::selection
+        using: ::selection as selection
+        { } @color_display
+
+    description → text: when ::selection {
+        "Red":   "The color of danger and passion"
+        "Green": "The color of nature and growth"
+        "Blue":  "The color of sky and sea"
+        true:    "Pick a color above"
+    }
+    using: ::selection as selection
+    { } @color_description
+}
+
+// Annotations:
+// ¹: this will become three parts tomorrow: desktop, instances, and sch

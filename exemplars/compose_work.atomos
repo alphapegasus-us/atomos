@@ -1,0 +1,516 @@
+//# lang en
+//# version 1.0.1
+
+schema {
+
+    // --- Ships Relation Structure ---
+
+    ships → relation {
+        files: [
+            ship → text { }
+            class → text { }
+            fuel_cost → numeric { }
+            repair_expense → numeric { }
+            flank_cost → numeric: (fuel_cost: ::fuel_cost) { ... }
+            economical_cost → numeric: (fuel_cost: ::fuel_cost) { ... }
+            optimum_speed → numeric: minimum(ƒ, {fuel_cost: ::fuel_cost}, ship_types::...) { }
+        ]
+    }
+
+    // --- Ports Atlas (declared; entries in instances) ---
+
+    ports → atlas { }
+
+}
+
+instances {
+
+    // --- Ships Data ---
+
+    ships → relation from ships {
+        data: [
+            { ship: "Pegasus I",   class: "MP-Freighter", fuel_cost: 113.45, repair_expense: 2866560 }
+            { ship: "Odyssey",     class: "MP-Freighter", fuel_cost: 98,     repair_expense: 1945320 }
+            { ship: "Endeavour",   class: "MP-Freighter", fuel_cost: 127,    repair_expense: 3204875 }
+            { ship: "Pegasus IV",  class: "MP-Freighter", fuel_cost: 86.87,  repair_expense: 0 }
+            { ship: "Pegasus V",   class: "MP-Freighter", fuel_cost: 79.72,  repair_expense: 0 }
+        ]
+    }
+
+    // --- Ports Atlas Entries ---
+
+    ports → atlas from ports {
+
+        "Buenos Aires" → dictionary {
+            Marseilles:       6587
+            Lima:             4780
+            "Cape Town":      3789
+            "Dar-Es-Salaam":  6513
+            Singapore:        9423
+        }
+
+        Calcutta → dictionary {
+            Sydney:           6391
+            Rotterdam:        8639
+            Houston:          12103
+        }
+
+        "Cape Town" → dictionary {
+            Sydney:           6808
+            "San Francisco":  10907
+            "Rio de Janeiro": 3411
+            "Buenos Aires":   3789
+        }
+
+        "Dar-Es-Salaam" → dictionary {
+            Marseilles:       5125
+            "Buenos Aires":   6513
+            Sydney:           6687
+            Tokyo:            7502
+        }
+
+        Hamburg → dictionary {
+            "New York":       3577
+            Monrovia:         3951
+            "Hong Kong":      10806
+            Panama:           5399
+            Alexandria:       3800
+        }
+
+        "Hong Kong" → dictionary {
+            Houston:          11563
+            Hamburg:          10806
+            Vancouver:        6686
+            Sydney:           5088
+            Basrah:           5953
+            "Pearl Harbor":   5043
+        }
+
+        Houston → dictionary {
+            Piraeus:          6670
+            Tokyo:            9913
+            "Hong Kong":      11563
+            Calcutta:         12103
+        }
+
+        Karachi → dictionary {
+            Piraeus:          3590
+            Vancouver:        11885
+            "San Francisco":  11595
+            London:           6508
+        }
+
+        Lagos → dictionary {
+            Rotterdam:        4884
+            "Rio de Janeiro": 3206
+            Marseilles:       4908
+        }
+
+        Lima → dictionary {
+            "New York":       3681
+            Vancouver:        5242
+            "Buenos Aires":   4780
+            "Point Hope":     7314
+        }
+
+        Marseilles → dictionary {
+            "Buenos Aires":   6587
+            "Dar-Es-Salaam":  5125
+            Lagos:            4908
+            "New York":       4135
+            Singapore:        7218
+        }
+
+        Panama → dictionary {
+            Hamburg:          5399
+            "New York":       2486
+        }
+
+        Piraeus → dictionary {
+            Karachi:          3590
+            Houston:          6670
+            Basrah:           4305
+        }
+
+        "Point Hope" → dictionary {
+            Vancouver:        2996
+            Lima:             7999
+        }
+
+        "Rio de Janeiro" → dictionary {
+            Lagos:            3206
+            "Cape Town":      3411
+            Sydney:           10159
+            Monrovia:         2734
+        }
+
+        "San Francisco" → dictionary {
+            "Cape Town":      10907
+            London:           8841
+            Singapore:        8340
+            Tokyo:            4733
+            "Pearl Harbor":   2146
+            Karachi:          11595
+        }
+
+        Singapore → dictionary {
+            "San Francisco":  8340
+            Marseilles:       7218
+            "Buenos Aires":   9423
+        }
+
+        Sydney → dictionary {
+            "Cape Town":      6808
+            "Rio de Janeiro": 10159
+            "Hong Kong":      5088
+            Calcutta:         6391
+            "Dar-Es-Salaam":  6687
+        }
+
+        Tokyo → dictionary {
+            "Jebel Dhanna":   7071
+            Houston:          9913
+            "San Francisco":  4733
+            Rotterdam:        11828
+            "Dar-Es-Salaam":  7502
+        }
+
+        Vancouver → dictionary {
+            "Hong Kong":      6686
+            Lima:             5242
+            Karachi:          11885
+            "Point Hope":     6000
+        }
+
+    }
+
+    // --- Port Icons (connector-backed external dictionary) ---
+
+    port_icons → external dictionary {
+        uri: "mongodb://localhost:27017"
+        database: "atomos"
+        collection: "port_icons"
+    }
+
+    // --- Event Handlers (Graffiti) ---
+
+    ports::key_update! { alert("port updated") }
+    ports::Singapore! { alert("Singapore changed") }
+
+}
+
+frontend {
+    atlas_instance_8fac6881 {
+        boundCanonical: true
+        expandedNodes {
+        }
+        height: 264
+        id: "#7f645362"
+        kind: "atlas_instance"
+        label: "Ports"
+        sourceKind: "atlas"
+        sourceName: "ports"
+        title: "Ports"
+        width: 371
+        x: 29.200000000000045
+        y: 1857.8
+    }
+    bag_instance_95c95bb6 {
+        height: 171.1479056492294
+        id: "#c5d010c1"
+        items {
+            item_0 {
+                value: "tower"
+            }
+            item_1 {
+                value: "Apple"
+            }
+        }
+        kind: "bag_instance"
+        label: "Bag"
+        title: "Bag"
+        width: 375.4786472753683
+        x: 687.4325212016829
+        y: 1179.1429950461245
+    }
+    desktop {
+        height: 513.3171076289459
+        id: "#a5441153"
+        kind: "desktop"
+        width: 615.5499410068601
+        x: 1852.793552663041
+        y: 699.7113951395238
+    }
+    flextable_instance_1983dc87 {
+        files {
+            item_0 {
+                name: "file_1"
+            }
+        }
+        height: 150
+        id: "#4fb2b4db"
+        kind: "flextable_instance"
+        label: "FlexTable"
+        records {
+            item_0 {
+                fields {
+                    item_0 {
+                        key: "field"
+                        value: "value"
+                    }
+                }
+                values {
+                    item_0: ""
+                }
+            }
+        }
+        title: "FlexTable"
+        width: 220
+        x: 536.833468380133
+        y: 481.5607773651451
+    }
+    graffitiNames {
+        ba6fc8: "shipname"
+    }
+    pasteboard {
+        parked {
+            parked_19e3dc593c3 {
+                kind: "cell"
+                value: "1776 Yay"
+                x: 1914
+                y: 1159
+            }
+        }
+        x: 0
+        y: 0
+    }
+    preferences {
+        explorerWidth: 284
+        inspectorBackgroundOpen: true
+        inspectorWidth: 243
+        lastExplorerWidth: 284
+        lastInspectorWidth: 243
+        showWires: true
+        toolbarDrawer: "compact"
+        toolbarScrollTop: 0
+        zoom: 5.845852223923809
+        zoomControlLeft: 14
+        zoomControlTop: 880.609375
+    }
+    relation_instance_50044a16 {
+        files {
+            item_0 {
+                comment: ""
+                id: "#00524d1a"
+                name: "type"
+                options {
+                }
+                source: ""
+                type: "text"
+                values {
+                    item_0: ""
+                }
+            }
+            item_1 {
+                comment: ""
+                id: "#26c9d8ce"
+                name: "flankspeed"
+                options {
+                }
+                source: ""
+                type: "numeric"
+                values {
+                    item_0: ""
+                }
+            }
+            item_2 {
+                comment: ""
+                id: "#07e114e4"
+                name: "bunker"
+                options {
+                }
+                source: ""
+                type: "enum"
+                values {
+                    item_0: ""
+                }
+            }
+        }
+        height: 320
+        id: "#d4705e7f"
+        kind: "relation_instance"
+        label: "ShipTypes"
+        ranks {
+            item_0: "1"
+        }
+        title: "ShipTypes"
+        width: 546
+        x: 5.506883243222546
+        y: 1171.0747712584655
+    }
+    relation_instance_ships {
+        boundCanonical: true
+        fileFrontend {
+            class {
+                comment: ""
+                options {
+                }
+            }
+            economical_cost {
+                comment: ""
+                options {
+                }
+            }
+            flank_cost {
+                comment: ""
+                options {
+                }
+            }
+            fuel_cost {
+                comment: ""
+                options {
+                }
+            }
+            optimum_speed {
+                comment: ""
+                options {
+                }
+            }
+            repair_expense {
+                comment: ""
+                options {
+                }
+            }
+            ship {
+                comment: ""
+                options {
+                }
+            }
+        }
+        height: 320
+        id: "#2738cbbf"
+        kind: "relation_instance"
+        label: "Ships"
+        rankView: "folded"
+        ranks {
+            item_0: "1"
+            item_1: "2"
+            item_2: "3"
+            item_3: "4"
+            item_4: "5"
+        }
+        sourceKind: "relation"
+        sourceName: "ships"
+        title: "Ships"
+        width: 747.5999999999999
+        x: 94.55999999999996
+        y: 1517.2
+    }
+    signalWires {
+        item_0 {
+            from {
+                atomId: "176a50"
+                kind: "atom"
+            }
+            id: "wire_19e3bb5c185"
+            to {
+                kind: "signal"
+                signalId: "5c3068"
+            }
+        }
+        item_1 {
+            from {
+                atomId: "5c3068"
+                kind: "atom"
+            }
+            id: "wire_19e3bbd28a5"
+            to {
+                kind: "signal"
+                signalId: "5c3068"
+            }
+        }
+        item_2 {
+            from {
+                kind: "signal"
+                signalId: "5c3068"
+            }
+            id: "wire_19e3bbed8b6"
+            to {
+                atomId: "b68800"
+                kind: "atom"
+            }
+        }
+        item_3 {
+            from {
+                kind: "signal"
+                signalId: "5c3068"
+            }
+            id: "wire_19e3bc18f77"
+            to {
+                atomId: "0e7160"
+                kind: "atom"
+            }
+        }
+        item_4 {
+            from {
+                kind: "signal"
+                signalId: "5c3068"
+            }
+            id: "wire_19e3bf0777d"
+            to {
+                atomId: "885710"
+                kind: "atom"
+            }
+        }
+    }
+    signal_lists {
+        height: 180
+        id: "#11b2bc1a"
+        kind: "signal_list"
+        label: "SIGNAL LIST"
+        signals {
+            item_0 {
+                id: "#0c693b83"
+                kind: "signal"
+                value: "shipnames"
+            }
+            item_1 {
+                atomId: "ba6fc8"
+                id: "ba6fc8"
+                kind: "signal"
+                value: "shipname"
+            }
+            item_2 {
+                atomId: "5c3068"
+                id: "5c3068"
+                kind: "signal"
+                value: "selected_icon"
+            }
+        }
+        width: 190
+        x: 1448.8070760016178
+        y: 830.9700153423875
+    }
+}
+
+desktop {
+    checkbox: "I agree to the terms and conditions" { } #176a50
+    cell: :shipname { } #ffd988
+    shipname → popup: ships::ship {
+        default: first
+        prompt: "– Choose Ship –"
+    } #ba6fc8
+    cell: :shipname { } #feac78
+    icon: "anchor" { } #35fc68
+    group horizontal [
+        selected_icon → popup: "chevron-down\nchevron-up\nchevrons-down\nchevrons-up" {
+            default: first
+        } #5c3068
+        group vertical [
+            icon: :selected_icon { } #b68800
+            cell: :selected_icon { } #0e7160
+        ] #53c428
+    ] #137700
+    cell: :selected_icon { } #885710
+    cell: "1776 Yay" { } #9dd390
+}

@@ -1,0 +1,102 @@
+Document {
+    desktop: Desktop {
+        items: [
+            Atom(
+                Atom {
+                    signals: Some(
+                        Single(
+                            "colors",
+                        ),
+                    ),
+                    kind: Dictionary,
+                    property: None,
+                    received: [],
+                    body: [
+                        KeyValue(
+                            KeyValue {
+                                key: Identifier(
+                                    "red",
+                                ),
+                                value: StringLiteral(
+                                    "Red",
+                                ),
+                            },
+                        ),
+                        KeyValue(
+                            KeyValue {
+                                key: Identifier(
+                                    "green",
+                                ),
+                                value: StringLiteral(
+                                    "Green",
+                                ),
+                            },
+                        ),
+                        KeyValue(
+                            KeyValue {
+                                key: Identifier(
+                                    "blue",
+                                ),
+                                value: StringLiteral(
+                                    "Blue",
+                                ),
+                            },
+                        ),
+                    ],
+                    alias: None,
+                },
+            ),
+            Atom(
+                Atom {
+                    signals: Some(
+                        Single(
+                            "selection",
+                        ),
+                    ),
+                    kind: Popup,
+                    property: Some(
+                        Identifier(
+                            "colors",
+                        ),
+                    ),
+                    received: [],
+                    body: [],
+                    alias: Some(
+                        Alias(
+                            "color_picker",
+                        ),
+                    ),
+                },
+            ),
+            Atom(
+                Atom {
+                    signals: Some(
+                        Single(
+                            "display",
+                        ),
+                    ),
+                    kind: Text,
+                    property: Some(
+                        RelativeSignal(
+                            "selection",
+                        ),
+                    ),
+                    received: [
+                        Binding {
+                            expression: RelativeSignal(
+                                "selection",
+                            ),
+                            name: "selection",
+                        },
+                    ],
+                    body: [],
+                    alias: Some(
+                        Alias(
+                            "color_display",
+                        ),
+                    ),
+                },
+            ),
+        ],
+    },
+}

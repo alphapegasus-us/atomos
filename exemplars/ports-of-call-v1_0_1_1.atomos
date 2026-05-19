@@ -1,0 +1,727 @@
+/*
+  Ports of Call v1.1
+  An Atomos document — also the canonical grammar specification
+  Fleet management and route optimization for the Pegasus fleet
+
+  ============================================================
+  ATOMOS DOCUMENT GRAMMAR v1.1
+  ============================================================
+
+  DOCUMENT STRUCTURE
+    An Atomos document has four top-level sections:
+
+    schema { }      — data definitions: relations, atlases, dictionaries.
+                      Shared across all instances. No presentation. No layout.
+                      Generated and maintained by Graffiti; readable by hand.
+
+    templates { }   — presentation definitions: named reusable dashboards.
+                      Each template has an inner schema { } for its instanced
+                      data (relations owned per-instance) plus all presentation
+                      atoms. No top-level data. No layout.
+
+    instances { }   — actual data for specific instances of schema definitions:
+                      relation data rows, atlas entries, external dictionary
+                      connectors, event handlers. No presentation. No layout.
+
+    desktop { }     — top-level navigation and template instances.
+                      References schema and templates by signal name.
+                      Generated and maintained by Graffiti.
+
+  TEMPLATE
+    A named reusable presentation definition containing BOTH instanced data
+    and presentation atoms. Defined in templates { }, instantiated in desktop { }.
+
+    'fleet_manager' → template { ... }    // defined once in templates { }
+    'pegasus_i' → fleet_manager { ... }   // instantiated in desktop { }
+
+    Template names are single-quoted to distinguish them from signals.
+    Instantiation uses property-style arguments inside { }.
+
+    Template instances are the "+ Add Dashboard" button in Graffiti.
+    A non-programmer adds a ship by instantiating the template. No
+    schema changes. No code. Just a new instance.
+
+  INSTANCED DATA
+    Relations declared inside a template are instanced — each template
+    instance owns its own copy of that relation's data. The revenues
+    relation is instanced: Pegasus I's revenues are separate from
+    Odyssey's revenues, even though they share the same schema.
+
+  ATOM
+    (signal_list →)? type (':' property)? { passthrough } [ children ] (@alias | #hexid)?
+
+    signal_list   — what this atom broadcasts into its containing context.
+                    Single:    foo →
+                    Multiple:  [foo, ::bar, ::baz] →
+                    The base signal establishes the namespace.
+                    Subsequent signals use :: shorthand relative to the base.
+                    Omitted if the atom emits nothing.
+
+    type          — the kind of atom: relation, desktop, text, icon,
+                    numeric, popup, product, ƒ, atlas, template name, ...
+                    A template name is a template instantiation.
+
+    property      — the atom's primary scalar value, if any.
+                    text: "Ship 1"                the value is "Ship 1"
+                    popup: ships::ship            the value is a correspondence path
+                    numeric: ::revenue - ::cost   the value is an expression
+                    Omitted for pure container types (desktop, atlas).
+
+    { passthrough } — scalar properties passed through to Graffiti unchanged.
+                      style: fuel_cost_display, layout: compact, etc.
+                      Does NOT contain child atoms.
+
+    [ children ]    — structural children: child atoms, files: sections,
+                      data: sections, rank blocks, correspondence blocks,
+                      conditionals, event handlers.
+                      Leaf atoms (text, icon, numeric) have { } only — no [ ].
+                      Container atoms (product, template, relation, atlas) may have both.
+
+    @alias        — human-readable atom address. Author-written. Compiler
+                    resolves to hex ID. Recorded in the alias map (.atomos.map).
+    #hexid        — compiler-assigned stable hex ID (6 digits). Assigned on
+                    first compilation. Permanent. @alias and #hexid are
+                    mutually exclusive on a single atom.
+
+  DIRECTIVES
+    Line comments beginning with //# are preprocessor directives.
+    They are invisible to the parser. Unknown directives are ignored safely.
+
+    //# lang xx           BCP 47 language tag. Defaults to 'en'.
+    //# version x.y.z     Atomos language version this document targets.
+    //# secret name       Declares a named secret required by this document.
+
+    SECRETS
+    A document that connects to external data requires credentials.
+    Secrets are declared as directives and referenced with @secret():
+
+      //# secret mongodb_credentials
+
+      port_icons → external dictionary {
+          uri: "mongodb://localhost:27017"
+          credentials: @secret(mongodb_credentials)
+      }
+
+    The preprocessor resolves secrets from the environment before the
+    runtime sees the document. Resolution order:
+      1. .atomos.secrets file alongside the document (local dev; never committed)
+      2. Environment variable ATOMOS_SECRET_<NAME> (uppercased)
+      3. Secrets manager URI declared in project configuration (production)
+
+    The .atomos source contains only the secret name, never the value.
+
+  SIGNAL NOTATION
+    :name               a signal
+    ::file              a file within a relation (e.g. ::fuel_cost)
+    [a, ::b, ::c]       a signal list — base signal followed by relative signals
+
+    OPEN ISSUE: The distinction between :name (signal) and ::name (relation
+    file path) is not yet fully formalized. This is a known issue to be
+    resolved in a future revision.
+
+    ATLAS SIGNALS (frontend / Graffiti concern)
+    ::key_update(:added | :removed)     a key was added or removed at this level
+    ::key::value_changed                a leaf value changed within a child map
+    Signals bubble up — a leaf change triggers all levels above it.
+
+  EVENT HANDLERS (frontend / Graffiti concern)
+    signal! { handler }   fires when signal fires.
+    Examples:
+      ports::key_update! { alert("port updated") }
+      ports::Singapore!  { alert("Singapore changed") }
+
+  USING
+    using: declares what flows into an atom. One keyword, two shapes:
+
+    Template parameter declaration (name-only, inside template body):
+      using: ship, port
+      — declares the names this template accepts at instantiation.
+
+    Expression binding (inside any atom, before body):
+      using: ships::ship#ship@optimum_speed as speed
+      — computes an expression, binds it to a local name.
+      — the name is available inside the atom's property and body.
+      — the compiler derives signal dependencies from binding expressions.
+
+    Semicolon-separated (inline form):
+      using: expr1 as name1; expr2 as name2
+
+    Multiple clauses (block form):
+      using: expr1 as name1
+      using: expr2 as name2
+
+  CORRESPONDENCE NOTATION
+    relation(::file)?#signal(@field)?
+      ::file      — address into a relation file (optional)
+      #signal     — filter: find the rank where file matches signal value
+      @field      — navigate: get this field from the filtered rank (optional)
+
+    Examples:
+      ships::ship                          the "ship" file of the ships relation
+      ships::ship#ship                     rank where ship = current :ship signal
+      ships::ship#ship@fuel_cost           fuel_cost from that rank
+      port_icons#destination               dictionary lookup (no file)
+
+    tuple — the current iteration item in a correspondence rank.
+
+  CONDITIONAL OPERATOR
+    condition ? atom           if condition, resolve atom; otherwise absent.
+    condition ? atom | atom    if/else.
+
+    IMPORTANT: space before ? is the operator.
+      blank?(revenue)    — function call; ? is part of the name "blank?"
+      revenue ?          — conditional operator; space before ?
+      timed?             — boolean atom name; ? is part of the identifier
+      timed ?            — conditional operator on timed atom
+
+  FALLBACK OPERATOR
+    a | b | c    first non-null value wins. Chainable without limit.
+
+  WHEN
+    A value-producing multi-way selector. Evaluates conditions top to bottom;
+    the first truthy branch wins. true: is the unconditional fallback.
+
+    Separators:
+      ;   between branches
+      ,   between patterns within a branch (OR — either pattern matches)
+
+    No-subject form (each lh_expr is a full boolean):
+      when {
+          ::profit > 0:  "profitable"
+          ::profit < 0:  "loss"
+          true:          "normal"
+      }
+
+    Subject form — each lh_expr is a pattern tested against foo:
+      when foo { string?: "it's a string"; blank?: "it's blank"; true: "other" }
+
+    Regex pattern in subject form — named captures are in scope in rh_expr:
+      when foo {
+          /(?<part>am)erica/: "I §{part} eric";
+          true:               "no match"
+      }
+
+    Pattern OR (comma joins patterns sharing one result):
+      when foo { < 1776, > 1776: "not exactly"; true: "exact" }
+
+    Pattern vocabulary (lh_expr):
+      predicate?:    callable?, string?, blank?, user_defined?
+      comparison:    < 0:  > 100:  == "Karachi":  != 0:
+      regex:         /pattern/flags:  (subject form only; named captures in scope)
+      range:         range(10..20):
+      boolean:       true:  (unconditional — use as fallback)
+
+    IMPORTANT: when produces a value, not an atom branch.
+    Contrast with the CONDITIONAL OPERATOR (condition ? atom | atom),
+    which resolves or suppresses entire atoms.
+
+  STRING INTERPOLATION
+    §{expr}   embed a binding expression in a string literal.
+    §  is U+00A7 (section sign), typed Option+6 on Mac.
+    Use \§ to include a literal § inside a string.
+
+    "Speed: §{ships::ship#ship@optimum_speed} knots"
+
+  STRING OPERATIONS
+    Boolean predicates:
+      starts_with?(::port_name, "Kar")
+      ends_with?(::port_name, "achi")
+      contains?(::port_name, "ar")
+      ::port in ["Karachi", "Piraeus"]     — membership test
+      "Kar" in ::port_name                 — substring test
+
+    Extraction functions:
+      Left(::port_name, 3)       — first N characters
+      Right(::port_name, 3)      — last N characters
+      Mid(::port_name, 2, 4)     — N characters starting at index
+
+  FUNCTION
+    ƒ = (param: default | fallback, ...) : ReturnType { body }
+    Parameters may be named, positional (RC notation), or mixed.
+    Defaults are full expressions. Return type optional — inferred when absent.
+
+  OPERATORS
+    Aggregating (return a scalar):
+      minimum(ƒ, {captured}, range)     global minimum of ƒ over range
+      maximum(ƒ, {captured}, range)     global maximum
+      sum(ƒ, {captured}, range)         sum
+      average(ƒ, {captured}, range)     arithmetic mean
+      median(ƒ, {captured}, range)      middle value
+      mode(ƒ, {captured}, range)        most frequent value
+      count(ƒ, {captured}, range)       count of results
+      first(ƒ, {captured}, range)       first result in iteration order
+      last(ƒ, {captured}, range)        last result in iteration order
+
+    Predicate (select or test — do not aggregate):
+      filter(range, predicate)          subset satisfying predicate
+      reject(range, predicate)          subset not satisfying predicate
+      find(range, predicate)            first result satisfying predicate
+      any(range, predicate)             true if any result satisfies predicate
+      all(range, predicate)             true if all results satisfy predicate
+
+    Transform (return a collection):
+      apply(ƒ, {captured}, range)       maps ƒ over range; one result per iteration
+      sort(ƒ, {captured}, range)        results in sorted order
+      group(ƒ, {captured}, range)       results grouped by a key
+
+    Default iteration direction: along files.
+    Override: add :rank as final argument.
+
+    Predicate operators compose with aggregating operators:
+      minimum(ƒ, {captured}, filter(range, predicate))
+
+  EXTERNAL DATA SOURCES
+    External sources are declared in instances { } and behave like any
+    other named data object from the document's perspective.
+
+    external dictionary — a key-value store backed by an external source:
+      port_icons → external dictionary {
+          string: string                    // key type: value type
+          uri: "mongodb://localhost:27017"
+          database: "atomos"
+          collection: "port_icons"
+          credentials: @secret(mongodb_credentials)
+      }
+
+  PASSTHROUGH PROPERTIES
+    Unknown properties pass through to Graffiti unchanged, packaged
+    with the atom. Style definitions live in the .graffiti file, not .atomos.
+
+      style: fuel_cost_display    Graffiti applies named style
+      layout: compact             Graffiti applies layout hint
+
+  TRANSIENT DATA PERSISTENCE
+    User-entered data in correspondence ranks is preserved even when
+    the driving tuple disappears. Keyed by tuple identity (port name
+    in v1.1, LOCODE in future). Stored in explicitly declared instanced
+    relations. No implied tables — all persistence is declared.
+
+    Known limitation: ambiguous port names (same name, different location)
+    may cause incorrect data restoration. LOCODE support planned for v2.
+
+  ============================================================
+*/
+
+//# lang en
+//# version 1.1.0
+//# secret mongodb_credentials
+
+// ============================================================
+// SCHEMA
+// Data definitions: relations, atlases, dictionaries.
+// Shared across all instances. No presentation. No layout.
+// ============================================================
+
+schema {
+    // --- Ships Relation ---
+    // Shared across all instances. One rank per ship.
+    // User enters name, class, fuel_cost, repair_expense.
+    // flank_cost, economical_cost, optimum_speed are derived (pending ship_types).
+
+    [ships, ::ship, ::class, ::fuel_cost, ::repair_expense,
+     ::flank_cost, ::economical_cost, ::optimum_speed] → relation {
+
+        files: [
+            ship → text { }
+            class → text { }
+            fuel_cost → numeric { }
+            repair_expense → numeric { }
+            flank_cost → numeric: (fuel_cost: ::fuel_cost) { ... }
+            economical_cost → numeric: (fuel_cost: ::fuel_cost) { ... }
+            optimum_speed → numeric: minimum(ƒ, {fuel_cost: ::fuel_cost}, ship_types::...) { }
+        ]
+    }
+}
+
+// ============================================================
+// TEMPLATES
+// Presentation definitions. Each template contains:
+//   schema { }          — instanced data relations (owned per-instance)
+//   using:              — declared template parameters
+//   presentation atoms  — the full dashboard layout
+// No top-level data. No layout.
+// ============================================================
+
+templates {
+    // --- Fleet Manager Template ---
+    // The ENTIRE dashboard — selector, stat cards, route table — lives here.
+    // One instance per ship. Same template, different data.
+    // Instantiated in desktop via "+ Add Dashboard" in Graffiti.
+
+    'fleet_manager' → template {
+        using: ship, port                 // declared inputs
+
+        schema {
+            revenues → relation {
+                files: [
+                    port → text { }
+                    destination → text { }
+                    revenue → numeric { }
+                    timed? → boolean { }  // illustrates predicate naming convention
+                ]
+                // data lives in instance data file — not declared here
+            }
+        }
+
+        // --- Ship Header ---
+        // icon color is per-instance (navy, green, purple in exemplar)
+
+        icon: ships::ship#ship { } @header_icon
+        text: ships::ship#ship { style: ship_name_display } @header_ship_name
+        text: ships::ship#ship + " • " + port { style: ship_subtitle } @header_subtitle
+
+        // --- Stat Cards ---
+
+        group horizontal [
+            card horizontal [
+                icon: "fuel" { } @fuel_cost_icon
+                group vertical [
+                    text: "Fuel Cost" { } @fuel_cost_label
+                    text: ships::ship#ship@fuel_cost { style: fuel_cost_display } @fuel_cost_value
+                ]
+            ] @fuel_cost_card
+
+            card horizontal [
+                icon: "speedometer" { } @cents_icon
+                group vertical [
+                    text: "Cents/Mile" { } @cents_label
+                    text: ships::ship#ship@optimum_speed { style: knots_display } @cents_value
+                ]
+            ] @cents_card
+
+            card horizontal [
+                icon: "repair" { } @repair_icon
+                group vertical [
+                    text: "Repair Expense" { } @repair_label
+                    text: ships::ship#ship@repair_expense { style: repair_display } @repair_value
+                ]
+            ] @repair_card
+        ]
+
+        // --- Route Table Product ---
+
+        'route_table' → product {
+
+            // --- Header (two ranks) ---
+
+            rank {
+                destination { vertical_span: 2 }
+                distance    { vertical_span: 2 }
+                "User Inputs"              { span: 2 }
+                "Operating & Financials"   { span: 4 }
+                "Optimization"             { span: 4 }
+            }
+            rank {
+                revenue         { }
+                timed?          { }
+                days            { }
+                cost            { }
+                profit          { }
+                per_day         { }
+                optimum_days    { }
+                optimum_cost    { }
+                optimum_profit  { }
+                optimum_per_day { }
+            }
+
+            // --- Data Ranks (driven by current port's destinations) ---
+            // port ? — conditional: only generate correspondence if port signal is present.
+            // correspondence: ports::port#port — iterate over destinations from current port.
+
+            routes → port ? correspondence: ports::port#port {
+                rank {
+
+                    // Destination cell — icon + name as a product
+                    destination → product {
+                        icon: port_icons#tuple#destination { } @route_dest_icon
+                        text: tuple#destination { } @route_dest_text
+                    } @route_destination
+
+                    distance → numeric: tuple#distance { } @route_distance
+
+                    // Revenue and contract — sourced from instanced revenues relation.
+                    // Keyed by (port, destination) for transient data persistence.
+                    revenue → text_input: revenues::revenue#(port, tuple#destination) { } @route_revenue
+                    timed?  → checkbox:   revenues::timed?#(port, tuple#destination) { } @route_timed
+
+                    // Financial calculations — only shown when revenue is entered.
+                    // Illustrates conditional operator on a product.
+                    revenue ? product {
+                        days → numeric: ::distance / ships::ship#ship@flank_cost { } @route_days
+                        cost → numeric: ::days * ship_types::class#class@operating_cost { } @route_cost
+                        profit → numeric: ::revenue - ::cost { } @route_profit
+                        per_day → numeric: ::profit / ::days { } @route_per_day
+                        optimum_days → numeric: ::distance / ships::ship#ship@optimum_speed { } @route_optimum_days
+                        optimum_cost → numeric: ::optimum_days * ship_types::class#class@operating_cost { } @route_optimum_cost
+                        optimum_profit → numeric: ::revenue - ::optimum_cost { } @route_optimum_profit
+                        optimum_per_day → numeric: ::optimum_profit / ::optimum_days { } @route_optimum_per_day
+                    } @route_financials
+                }
+            }
+        } @route_table
+    }
+}
+
+// ============================================================
+// INSTANCES
+// Actual data for specific instances of schema definitions.
+// Relation data rows, atlas entries, external sources, event handlers.
+// No presentation. No layout.
+// ============================================================
+
+instances {
+    ships → relation from ships {
+        data: [
+            { ship: "Pegasus I",   class: "MP-Freighter", fuel_cost: 113,   repair_expense: 2866560 }
+            { ship: "Odyssey",     class: "MP-Freighter", fuel_cost: 98,    repair_expense: 1945320 }
+            { ship: "Endeavour",   class: "MP-Freighter", fuel_cost: 127,   repair_expense: 3204875 }
+            { ship: "Pegasus IV",  class: "MP-Freighter", fuel_cost: 86.87, repair_expense: 0 }
+            { ship: "Pegasus V",   class: "MP-Freighter", fuel_cost: 79.72, repair_expense: 0 }
+        ]
+    }
+
+    // --- Port Icons Dictionary ---
+    // External — backed by MongoDB. Credential declared via //# secret directive.
+    // Behaves identically to a static dictionary from the document's perspective.
+    // Future: could be replaced with a static dictionary without changing any
+    // atom that references port_icons — the interface is identical.
+
+    port_icons → external dictionary {
+        string: string
+        uri: "mongodb://localhost:27017"
+        database: "atomos"
+        collection: "port_icons"
+        credentials: @secret(mongodb_credentials)
+    }
+
+    // --- Ports Atlas ---
+    // Shared. Geographic distance data. Port → destinations → nautical miles.
+    // Schema-free — keys are data, not schema. Keys and child maps are dynamic.
+
+    ports → atlas {
+        "Buenos Aires" → dictionary {
+            Marseilles:       6587
+            Lima:             4780
+            "Cape Town":      3789
+            "Dar-Es-Salaam":  6513
+            Singapore:        9423
+        }
+
+        Calcutta → dictionary {
+            Sydney:           6391
+            Rotterdam:        8639
+            Houston:          12103
+        }
+
+        "Cape Town" → dictionary {
+            Sydney:           6808
+            "San Francisco":  10907
+            "Rio de Janeiro": 3411
+            "Buenos Aires":   3789
+        }
+
+        "Dar-Es-Salaam" → dictionary {
+            Marseilles:       5125
+            "Buenos Aires":   6513
+            Sydney:           6687
+            Tokyo:            7502
+        }
+
+        Hamburg → dictionary {
+            "New York":       3577
+            Monrovia:         3951
+            "Hong Kong":      10806
+            Panama:           5399
+            Alexandria:       3800
+        }
+
+        "Hong Kong" → dictionary {
+            Houston:          11563
+            Hamburg:          10806
+            Vancouver:        6686
+            Sydney:           5088
+            Basrah:           5953
+            "Pearl Harbor":   5043
+        }
+
+        Houston → dictionary {
+            Piraeus:          6670
+            Tokyo:            9913
+            "Hong Kong":      11563
+            Calcutta:         12103
+        }
+
+        Karachi → dictionary {
+            Piraeus:          3590
+            Vancouver:        11885
+            "San Francisco":  11595
+            London:           6508
+            Sydney:           8910
+        }
+
+        Lagos → dictionary {
+            Rotterdam:        4884
+            "Rio de Janeiro": 3206
+            Marseilles:       4908
+        }
+
+        Lima → dictionary {
+            "New York":       3681
+            Vancouver:        5242
+            "Buenos Aires":   4780
+            "Point Hope":     7314
+        }
+
+        Marseilles → dictionary {
+            "Buenos Aires":   6587
+            "Dar-Es-Salaam":  5125
+            Lagos:            4908
+            "New York":       4135
+            Singapore:        7218
+        }
+
+        Panama → dictionary {
+            Hamburg:          5399
+            "New York":       2486
+        }
+
+        Piraeus → dictionary {
+            Karachi:          3590
+            Houston:          6670
+            Basrah:           4305
+        }
+
+        "Point Hope" → dictionary {
+            Vancouver:        2996
+            Lima:             7999
+        }
+
+        "Rio de Janeiro" → dictionary {
+            Lagos:            3206
+            "Cape Town":      3411
+            Sydney:           10159
+            Monrovia:         2734
+        }
+
+        Rotterdam → dictionary {
+            Piraeus:          1625
+            "Hong Kong":      10806
+            Singapore:        9123
+            "Buenos Aires":   6532
+        }
+
+        "San Francisco" → dictionary {
+            "Cape Town":      10907
+            London:           8841
+            Singapore:        8340
+            Tokyo:            4733
+            "Pearl Harbor":   2146
+            Karachi:          11595
+        }
+
+        Singapore → dictionary {
+            "San Francisco":  8340
+            Marseilles:       7218
+            "Buenos Aires":   9423
+            Piraeus:          5994
+            Vancouver:        8073
+            London:           8430
+            Sydney:           3907
+        }
+
+        Sydney → dictionary {
+            "Cape Town":      6808
+            "Rio de Janeiro": 10159
+            "Hong Kong":      5088
+            Calcutta:         6391
+            "Dar-Es-Salaam":  6687
+        }
+
+        Tokyo → dictionary {
+            "Jebel Dhanna":   7071
+            Houston:          9913
+            "San Francisco":  4733
+            Rotterdam:        11828
+            "Dar-Es-Salaam":  7502
+        }
+
+        Vancouver → dictionary {
+            "Hong Kong":      6686
+            Lima:             5242
+            Karachi:          11885
+            "Point Hope":     6000
+        }
+    }
+
+    // --- Revenue Data (per ship instance) ---
+    // Instanced relations — each ship owns its own copy.
+    // Keyed by (port, destination). Transient data is preserved
+    // even if the driving correspondence tuple disappears.
+
+    pegasus_i_revenues → relation from fleet_manager::revenues {
+        data: [
+            { port: "Karachi", destination: "Piraeus",  revenue: 500000, timed?: true  }
+            { port: "Karachi", destination: "Houston",  revenue: 750000, timed?: false }
+            { port: "Karachi", destination: "Basrah",   revenue: 300000, timed?: true  }
+        ]
+    }
+
+    odyssey_revenues → relation from fleet_manager::revenues {
+        data: [
+            { port: "Singapore", destination: "San Francisco", revenue: 900000, timed?: true  }
+            { port: "Singapore", destination: "Marseilles",    revenue: 450000, timed?: false }
+            { port: "Singapore", destination: "Buenos Aires",  revenue: 600000, timed?: true  }
+        ]
+    }
+
+    endeavour_revenues → relation from fleet_manager::revenues {
+        data: [
+            { port: "Rotterdam", destination: "Piraeus",    revenue: 550000, timed?: false }
+            { port: "Rotterdam", destination: "Hong Kong",  revenue: 850000, timed?: true  }
+            { port: "Rotterdam", destination: "Singapore",  revenue: 650000, timed?: false }
+        ]
+    }
+
+    // --- Atlas Event Handlers (Graffiti concern) ---
+    // Fires when the ports atlas structure changes.
+    // Illustrates atlas signal subscription syntax.
+
+    ports::key_update! { alert("port updated") }
+    ports::Singapore!  { alert("Singapore changed") }
+}
+
+// ============================================================
+// DESKTOP
+// Top-level navigation and template instances.
+// The "+ Add Dashboard" button in Graffiti adds a new instance here.
+// ============================================================
+
+desktop vertical {
+    // --- Top Navigation ---
+
+    icon: "ship" { } @nav_icon
+    text: "Ship Dashboards" { } @nav_title
+    all_ships → popup: ships::ship { } @nav_ship_selector    // "All Ships (3)" dropdown
+
+    // --- Fleet Manager Instances ---
+    // One per ship. Each is a complete dashboard.
+    // Matching the full exemplar: Pegasus I, Odyssey, Endeavour.
+
+    'pegasus_i' → fleet_manager {
+        ship: "Pegasus I"
+        port: "Karachi"
+        revenue_instance: pegasus_i_revenues
+    } @sheet_pegasus_i
+
+    'odyssey' → fleet_manager {
+        ship: "Odyssey"
+        port: "Singapore"
+        revenue_instance: odyssey_revenues
+    } @sheet_odyssey
+
+    'endeavour' → fleet_manager {
+        ship: "Endeavour"
+        port: "Rotterdam"
+        revenue_instance: endeavour_revenues
+    } @sheet_endeavour
+}

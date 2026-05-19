@@ -1,0 +1,717 @@
+/*
+  Ports of Call v1.0.1.5
+  An Atomos document — also the canonical grammar specification
+  Fleet management and route optimization for the Pegasus fleet
+
+  ============================================================
+  ATOMOS DOCUMENT GRAMMAR v1.0.1.5
+  ============================================================
+
+  DOCUMENT STRUCTURE
+    schema { }      — shared data definitions. No presentation.
+    templates { }   — named reusable presentation definitions.
+    instances { }   — actual data. No presentation.
+    desktop { }     — top-level navigation and presentation atoms.
+
+  TWO FILES
+    .atomos   — data, logic, signal declarations. Backend-agnostic.
+    .graffiti — composition, layout, wiring metadata. Graffiti only.
+
+  THREE LAYERS: ATOMOS, GR, GRAFFITI
+    Atomos      — the language specification and runtime model.
+    GR          — open-source reference implementation (OSS core).
+                  render interface ↓
+    Graffiti    — proprietary native backend built on GR. Commercial product.
+
+  GRUACAMOLE™ — THE GR RUNTIME ENGINE
+    GRuacamole is a fork of Salsa (Apache 2.0/MIT) — the incremental
+    computation framework used in rust-analyzer and the Rust compiler.
+
+    Salsa mapping:
+      Salsa Input          →  Atomos user-entered atom value
+      Salsa Tracked Fn     →  Atomos computed atom / formula
+      Salsa Database       →  GR runtime / quiescent state
+      Salsa Revision       →  Atomos generation / delta
+      K → V query          →  SignalPath → ResolvedValue
+
+    GRuacamole adds eager push propagation on top of Salsa's pull model:
+      input changes
+          → Salsa marks dependents invalidated
+          → GRuacamole walks invalidated set eagerly
+          → re-resolves all invalidated atoms
+          → collects delta
+          → pushes delta to renderer
+
+    GRuacamole also maintains a reverse dependency map:
+      SignalPath → Vec<AtomId>   // who depends on this signal
+
+  GRAFFITI TERMINOLOGY
+    Desktop   — the infinite backing surface (formerly Pasteboard/PB).
+                Everything floats on it.
+    Canvas    — a named presentation workspace floating on the Desktop
+                (formerly Desktop/DT). Multiple canvases supported.
+    Navigator — the left panel (formerly Explorer).
+
+  PIPELINE
+    .atomos document → GR runtime → document | delta
+        → middleware (optional) → backend → screen
+
+    MIDDLEWARE: authorization, audit logging, transformation, caching,
+    external sync. Atomos runtime concern — operates on resolved values.
+
+  DATA STRUCTURE TAXONOMY
+    Two categories — differ in ORGANIZATION, not storage:
+
+    TABLE — organized by schema (named, typed, declared files)
+      bag / FlexBag™          0 fields    Unordered collection.
+      dictionary              1 field     Key → value.
+      atlas / DataAtlas™      1+ fields   Map of ANY Table type. Schema-free.
+      flextable / FlexTable™  2+ fields, untyped    Dynamic schema.
+      relation                2+ fields, typed      Declared schema.
+
+    CALCSHEET™ — organized by position (grid of ranks × files)
+      Cells may be data, formula, or both (via :accept).
+      Distinction from Table is organizational, not storage.
+
+  BAG CONSTRAINTS — in ( ), space-separated. { } for passthrough only.
+    bag { }                   unordered, duplicates allowed
+    bag(unique) { }           no duplicates — set semantics
+    bag(unique string) { }    unique, typed
+    bag(unique max: 10) { }   unique, capped
+
+  DATAATLAS™ — map of ANY Table type (not just dictionaries)
+    All entries must be the same type.
+    ports → atlas { Karachi → dictionary { ... } }    // original
+    fleet → atlas { "Pacific" → relation { ... } }    // atlas of relations
+
+  FORMULA + DATA COEXISTENCE (:accept)
+    A CalcSheet™ cell with a formula can accept user-entered data without
+    losing the formula. Declare :accept dependency. When user enters,
+    :accept fires and cell re-resolves with entered value. When cleared,
+    reverts to formula. No spreadsheet does this — Excel destroys formula.
+
+  ATOM FAMILY — three types cover all needs:
+    cell      — displays any scalar value (text, numeric, formula)
+    toggle    — two-state boolean (flips between two visual states)
+    choice    — selects from N options (popup, radio, multi-select)
+    icon      — displays a named icon
+
+  CELL
+    Type-agnostic. Type inferred from value or formula. Format via passthrough.
+    Values starting with = are formula/signal expressions. Plain text = literal.
+
+      ship_name → cell: ships#ship { }
+      fuel_cost → cell: ships#ship@fuel_cost { format: currency }
+      profit → cell: ::revenue - ::cost { format: currency }
+      label → cell: "Fuel Cost" { style: label }
+
+  TOGGLE
+    Two-state boolean atom. Flips between two visual representations on click.
+    A checkbox is toggle with default arguments — no separate checkbox needed.
+
+      active → toggle { }                              // default checkbox
+      active → toggle(checkbox_on, checkbox_off) { }   // explicit default
+      inverted → toggle(checkbox_off, checkbox_on) { } // inverted
+      visible → toggle(eye, eye_off) { }               // icon toggle
+      theme → toggle(sun, moon) { }                    // any two Lucide icons
+
+    Parameters in ( ):
+      First argument  — icon shown when value is true
+      Second argument — icon shown when value is false
+      Both are Lucide icon names
+      Default when omitted: (checkbox_on, checkbox_off)
+
+    Value is boolean, default false. Click flips boolean.
+    Emits :value-changed with boolean value.
+    Read-only if no :accept dependency.
+
+    DEPRECATION: checkbox and boolean keywords remain parsed for backward
+    compatibility and render as toggle(checkbox_on, checkbox_off) internally.
+
+  CHOICE
+    Selects from N options. Presentation in ( ).
+
+      ship → choice(single popup): ships::ship { }
+      class → choice(single radio): ship_types::class { }
+      ports → choice(multiple popup): ports::port { }
+
+      // Inline list with prefix/suffix static items
+      active_port → choice(single popup) {
+          "-- Select --"      // prefix static item
+          = ports::port       // dynamic section (= marks dynamic source)
+          "Add New Port..."   // suffix static item
+      }
+
+    Parameters: single | multiple, popup | radio | toggle
+    single → emits scalar. multiple → emits 1D collection.
+    Separator items: quoted strings of dashes — not selectable.
+
+  STRING OPERATIONS
+
+    NATIVE FORM — string interpolation with §{}
+    §{expr} embeds any binding expression in a string literal.
+    § is U+00A7, Option+6 on Mac.
+
+      "Ship: §{:shipname} — Port: §{:port}"
+      "Total: §{::revenue - ::cost}"
+      "Speed: §{ships#ship@optimum_speed} knots"
+
+    MIGRATION ALIAS — & operator
+    Supported for FileMaker/4D users. Compiles to same AST as §{}.
+    Will not be deprecated.
+
+      :shipname & " — " & :port
+      "Ship: " & :shipname & " (Port: " & :port & ")"
+
+    STRING FUNCTIONS
+      starts_with?(::port_name, "Kar")
+      ends_with?(::port_name, "achi")
+      contains?(::port_name, "ar")
+      ::port in ["Karachi", "Piraeus"]
+      Left(::port_name, 3)
+      Right(::port_name, 3)
+      Mid(::port_name, 2, 4)
+
+  SIGNAL TYPES
+    Scalar        — single resolved value
+    1D Collection — ordered sequence (a file)
+    2D Collection — ranks × files (relation, atlas, query result)
+
+  SIGNAL NOTATION — : vs :: (PARSER DISTINGUISHES AS DIFFERENT TOKENS)
+    :name     signal — named reactive event on the data bus
+    ::name    structural address — file within enclosing relation
+
+    COMMON MISTAKE:
+      cell: ::shipname { }   // WRONG — structural, no enclosing relation
+      cell: :shipname { }    // CORRECT — signal reference
+
+  TABULAR SIGNAL HIERARCHY (all Table types, automatic)
+    Change to ships#'Pegasus I'@fuel_cost triggers:
+      ships#'Pegasus I'@fuel_cost   ← leaf (specific tuple + field)
+      ships#'Pegasus I'             ← tuple (all fields for Pegasus I)
+      ships::fuel_cost              ← file (fuel_cost across all tuples)
+      ships                         ← root (any change to ships)
+
+    Pre-computed at document load from relation declarations.
+    Never fires sideways.
+
+  CORRESPONDENCE NOTATION — CORRECTED
+    relation(::file)?#key_value(@field)?
+    # uses PRIMARY INDEX. ::file before # is NOT needed.
+
+      ships::fuel_cost          1D collection — all fuel costs
+      ships#ship                tuple — primary key = :ship
+      ships#ship@fuel_cost      scalar — fuel_cost from that rank
+      port_icons#destination    scalar — dictionary lookup
+
+    REMOVED: ships::ship#ship@fuel_cost (was incorrect)
+    CORRECT: ships#ship@fuel_cost
+
+    tuple — current iteration item within a correspondence rank.
+    Compiler discovers dependencies from correspondence paths automatically.
+
+  SIGNAL DEPENDENCIES — TWO MECHANISMS
+    1. EXPRESSION ANALYSIS (compiler — automatic)
+       Walks every expression and using: binding.
+       Every signal and correspondence path found = registered dependency.
+
+       using: 1776 + 1 as _1777           // static — no signals
+       using: 1776 + speed as new_speed   // depends on :speed
+       using: speed + offset as top_speed // depends on :speed, :offset
+       using: ships#ship@fuel_cost as f   // depends on :ship, ships::fuel_cost
+       numeric: ships#ship@fuel_cost * 1.15  // formula IS the declaration
+
+    2. DRAG GESTURE (Graffiti — .graffiti file)
+       Drag onto table  → table signal dependency
+       Drag onto file   → file signal dependency
+       Tuple-level signals from expression analysis only.
+
+  USING
+    using: ship, port                              // template parameters
+    using: ships#ship@optimum_speed as opt_speed   // expression binding
+    using: expr1 as name1; expr2 as name2          // inline form
+
+  CONDITIONAL OPERATOR
+    condition ? atom           if condition, resolve atom; otherwise absent.
+    condition ? atom | atom    if/else.
+    Space before ? = operator. No space = part of identifier (blank?, timed?)
+
+  FALLBACK OPERATOR
+    a | b | c    first non-null wins.
+
+  WHEN — value-producing multi-way selector
+    when { ::profit > 0: "profitable"; true: "normal" }
+    when foo { string?: "string"; true: "other" }
+    Produces a value. Contrast conditional operator which resolves/suppresses atoms.
+
+  FUNCTION
+    ƒ = (param: default | fallback, ...) : ReturnType { body }
+    Compiler walks body to discover signal dependencies.
+
+  OPERATORS
+    Aggregating: minimum  maximum  sum  average  median  mode  count  first  last
+    Predicate:   filter  reject  find  any  all
+    Transform:   apply  sort  group
+    Syntax: operator(ƒ, {captured}, range)
+    Composition: minimum(ƒ, {captured}, filter(range, predicate))
+
+  DIRECTIVES
+    //# lang xx           BCP 47. Defaults to 'en'.
+    //# version x.y.z     Atomos language version.
+    //# secret name       Named secret → @secret(name).
+
+    LEGAL ANNOTATIONS (preprocessor-stripped):
+    //™  //®  //℠  //©  //℗
+    Also valid as keyword suffixes: calcsheet™  bag™  toggle™
+    Suffix is annotation only — identical to bare keyword at compile time.
+
+    SECRET RESOLUTION:
+      1. .atomos.secrets (local dev — never commit)
+      2. ATOMOS_SECRET_<NAME> environment variable
+      3. Secrets manager URI in project config
+
+  EXTERNAL DATA SOURCES
+    Declared in instances { }. Same signal hierarchy as inline data.
+    name → external dictionary { uri: ... credentials: @secret(name) }
+
+  PASSTHROUGH PROPERTIES
+    Unknown properties pass through to Graffiti unchanged.
+    Style definitions live in .graffiti, not .atomos.
+
+  TRANSIENT DATA PERSISTENCE
+    User-entered data preserved when driving tuple disappears.
+    Keyed by tuple identity. Stored in declared instanced relations.
+    No implied tables. Known limitation: ambiguous names → incorrect restoration.
+    LOCODE support planned for v2.
+
+  ROADMAP — DATA TYPES (not yet implemented)
+    Date, Time, Timestamp, Container/Binary
+    FileMaker and 4D both support these — required for enterprise parity.
+
+  ROADMAP — PRESENTATION OBJECTS (not yet implemented)
+    Chart (7 types), DatePicker, TimePicker, Progress Indicator, Web Viewer
+
+  ROADMAP — COMPOUND KEYS
+    revenues#(port, destination) — deferred pending database strategy.
+    Pre-calculated index vs ad-hoc runtime computation tradeoff TBD.
+
+  OPEN ISSUES
+    Dictionary brand name — pending.
+    Relation brand name — pending.
+    Site / Enterprise / OEM pricing — contact us.
+    Secrets manager adapters — TBD.
+    External source types — external relation, atlas, REST TBD.
+    Subrelations — tentative.
+    .graffiti spec — format not yet defined.
+    Query / signal list — Graffiti concern, pending .graffiti spec.
+    Multiple Canvas support — add/rename canvases, pending implementation.
+    : vs :: edge cases in complex nesting — TBD.
+
+  ============================================================
+*/
+
+//# lang en
+//# version 1.0.1.5
+//# secret mongodb_credentials
+
+//© Atomos Language and Runtime 2026
+//™ CalcSheet
+//™ FlexBag
+//™ FlexTable
+//™ DataAtlas
+//™ GRuacamole
+//℠ Atomos Hosted Runtime
+
+// ============================================================
+// SCHEMA
+// ============================================================
+
+schema {
+    // Ships Relation — shared across all template instances.
+    // Tabular signal hierarchy (pre-computed at load):
+    //   ships                           — any change
+    //   ships::fuel_cost                — fuel_cost any tuple
+    //   ships#'Pegasus I'@fuel_cost     — fuel_cost Pegasus I only
+
+    [ships, ::ship, ::class, ::fuel_cost, ::repair_expense,
+     ::flank_cost, ::economical_cost, ::optimum_speed] → relation {
+
+        files: [
+            ship → text { }
+            class → text { }
+            fuel_cost → numeric { }
+            repair_expense → numeric { }
+            flank_cost → numeric: (fuel_cost: ::fuel_cost) { ... }
+            economical_cost → numeric: (fuel_cost: ::fuel_cost) { ... }
+            optimum_speed → numeric: minimum(ƒ, {fuel_cost: ::fuel_cost}, ship_types::...) { }
+        ]
+    }
+}
+
+// ============================================================
+// TEMPLATES
+// ============================================================
+
+templates {
+    'fleet_manager' → template {
+        using: ship, port
+
+        schema {
+            revenues → relation {
+                files: [
+                    port → text { }
+                    destination → text { }
+                    revenue → numeric { }
+                    timed? → boolean { }    // renders as toggle(checkbox_on, checkbox_off)
+                ]
+            }
+        }
+
+        // --- Ship Header ---
+        // Illustrates § string interpolation and & migration alias side by side.
+        // Both produce identical output.
+
+        icon: ships#ship { } @header_icon
+        text: "§{:ship} — §{:port}" { style: ship_name_display } @header_ship_name
+        // Equivalent using & alias:
+        // text: :ship & " — " & :port { style: ship_name_display }
+
+        // --- Stat Cards ---
+        // Illustrates cell atom with correspondence path property.
+        // Compiler discovers :ship and ships::fuel_cost as dependencies automatically.
+
+        group horizontal [
+            card horizontal [
+                icon: "fuel" { } @fuel_cost_icon
+                group vertical [
+                    cell: "Fuel Cost" { style: label } @fuel_cost_label
+                    cell: ships#ship@fuel_cost { format: currency } @fuel_cost_value
+                ]
+            ] @fuel_cost_card
+
+            card horizontal [
+                icon: "speedometer" { } @cents_icon
+                group vertical [
+                    cell: "Cents/Mile" { style: label } @cents_label
+                    cell: ships#ship@optimum_speed { style: knots_display } @cents_value
+                ]
+            ] @cents_card
+
+            card horizontal [
+                icon: "repair" { } @repair_icon
+                group vertical [
+                    cell: "Repair Expense" { style: label } @repair_label
+                    cell: ships#ship@repair_expense { format: currency } @repair_value
+                ]
+            ] @repair_card
+        ]
+
+        // --- Route CalcSheet™ ---
+        // Position-organized grid. Some cells data, some formula.
+        // Revenue cells: user-entered, stored in instanced revenues relation.
+        // Financial cells: computed from revenue + ships + ship_types.
+
+        'route_table' → calcsheet™ {
+
+            rank {
+                destination { vertical_span: 2 }
+                distance    { vertical_span: 2 }
+                "User Inputs"              { span: 2 }
+                "Operating & Financials"   { span: 4 }
+                "Optimization"             { span: 4 }
+            }
+            rank {
+                revenue         { }
+                timed?          { }
+                days            { }
+                cost            { }
+                profit          { }
+                per_day         { }
+                optimum_days    { }
+                optimum_cost    { }
+                optimum_profit  { }
+                optimum_per_day { }
+            }
+
+            routes → port ? correspondence: ports#port {
+                rank {
+                    destination → product {
+                        icon: port_icons#tuple@destination { } @route_dest_icon
+                        cell: tuple@destination { } @route_dest_text
+                    } @route_destination
+
+                    distance → cell: tuple@distance { } @route_distance
+
+                    // Data cells — stored in instanced revenues relation.
+                    // Illustrates compound key: (port, tuple@destination)
+                    // Compound key support: roadmap item pending database strategy.
+                    revenue → text_input: revenues#(port, tuple@destination)@revenue { } @route_revenue
+
+                    // Toggle illustrates timed? boolean field
+                    timed? → toggle: revenues#(port, tuple@destination)@timed? { } @route_timed
+
+                    // Formula cells — computed only when revenue is entered
+                    revenue ? product {
+                        days → cell: ::distance / ships#ship@flank_cost { } @route_days
+                        cost → cell: ::days * ship_types#class@operating_cost { format: currency } @route_cost
+                        profit → cell: ::revenue - ::cost { format: currency } @route_profit
+                        per_day → cell: ::profit / ::days { format: currency } @route_per_day
+                        optimum_days → cell: ::distance / ships#ship@optimum_speed { } @route_optimum_days
+                        optimum_cost → cell: ::optimum_days * ship_types#class@operating_cost { format: currency } @route_optimum_cost
+                        optimum_profit → cell: ::revenue - ::optimum_cost { format: currency } @route_optimum_profit
+                        optimum_per_day → cell: ::optimum_profit / ::optimum_days { format: currency } @route_optimum_per_day
+                    } @route_financials
+                }
+            }
+        } @route_table
+    }
+}
+
+// ============================================================
+// INSTANCES
+// ============================================================
+
+instances {
+    ships → relation from ships {
+        data: [
+            { ship: "Pegasus I",   class: "MP-Freighter", fuel_cost: 113,   repair_expense: 2866560 }
+            { ship: "Odyssey",     class: "MP-Freighter", fuel_cost: 98,    repair_expense: 1945320 }
+            { ship: "Endeavour",   class: "MP-Freighter", fuel_cost: 127,   repair_expense: 3204875 }
+            { ship: "Pegasus IV",  class: "MP-Freighter", fuel_cost: 86.87, repair_expense: 0 }
+            { ship: "Pegasus V",   class: "MP-Freighter", fuel_cost: 79.72, repair_expense: 0 }
+        ]
+    }
+
+    // External dictionary — credential via //# secret directive.
+    // Produces signal hierarchy: port_icons, port_icons::key, port_icons#id
+
+    port_icons → external dictionary {
+        string: string
+        uri: "mongodb://localhost:27017"
+        database: "atomos"
+        collection: "port_icons"
+        credentials: @secret(mongodb_credentials)
+    }
+
+    // Ports DataAtlas™ — map of dictionaries.
+    // Schema-free. Keys are data, not schema.
+
+    ports → atlas {
+        "Buenos Aires" → dictionary {
+            Marseilles:       6587
+            Lima:             4780
+            "Cape Town":      3789
+            "Dar-Es-Salaam":  6513
+            Singapore:        9423
+        }
+
+        Calcutta → dictionary {
+            Sydney:           6391
+            Rotterdam:        8639
+            Houston:          12103
+        }
+
+        "Cape Town" → dictionary {
+            Sydney:           6808
+            "San Francisco":  10907
+            "Rio de Janeiro": 3411
+            "Buenos Aires":   3789
+        }
+
+        "Dar-Es-Salaam" → dictionary {
+            Marseilles:       5125
+            "Buenos Aires":   6513
+            Sydney:           6687
+            Tokyo:            7502
+        }
+
+        Hamburg → dictionary {
+            "New York":       3577
+            Monrovia:         3951
+            "Hong Kong":      10806
+            Panama:           5399
+            Alexandria:       3800
+        }
+
+        "Hong Kong" → dictionary {
+            Houston:          11563
+            Hamburg:          10806
+            Vancouver:        6686
+            Sydney:           5088
+            Basrah:           5953
+            "Pearl Harbor":   5043
+        }
+
+        Houston → dictionary {
+            Piraeus:          6670
+            Tokyo:            9913
+            "Hong Kong":      11563
+            Calcutta:         12103
+        }
+
+        Karachi → dictionary {
+            Piraeus:          3590
+            Vancouver:        11885
+            "San Francisco":  11595
+            London:           6508
+            Sydney:           8910
+        }
+
+        Lagos → dictionary {
+            Rotterdam:        4884
+            "Rio de Janeiro": 3206
+            Marseilles:       4908
+        }
+
+        Lima → dictionary {
+            "New York":       3681
+            Vancouver:        5242
+            "Buenos Aires":   4780
+            "Point Hope":     7314
+        }
+
+        Marseilles → dictionary {
+            "Buenos Aires":   6587
+            "Dar-Es-Salaam":  5125
+            Lagos:            4908
+            "New York":       4135
+            Singapore:        7218
+        }
+
+        Panama → dictionary {
+            Hamburg:          5399
+            "New York":       2486
+        }
+
+        Piraeus → dictionary {
+            Karachi:          3590
+            Houston:          6670
+            Basrah:           4305
+        }
+
+        "Point Hope" → dictionary {
+            Vancouver:        2996
+            Lima:             7999
+        }
+
+        "Rio de Janeiro" → dictionary {
+            Lagos:            3206
+            "Cape Town":      3411
+            Sydney:           10159
+            Monrovia:         2734
+        }
+
+        Rotterdam → dictionary {
+            Piraeus:          1625
+            "Hong Kong":      10806
+            Singapore:        9123
+            "Buenos Aires":   6532
+        }
+
+        "San Francisco" → dictionary {
+            "Cape Town":      10907
+            London:           8841
+            Singapore:        8340
+            Tokyo:            4733
+            "Pearl Harbor":   2146
+            Karachi:          11595
+        }
+
+        Singapore → dictionary {
+            "San Francisco":  8340
+            Marseilles:       7218
+            "Buenos Aires":   9423
+            Piraeus:          5994
+            Vancouver:        8073
+            London:           8430
+            Sydney:           3907
+        }
+
+        Sydney → dictionary {
+            "Cape Town":      6808
+            "Rio de Janeiro": 10159
+            "Hong Kong":      5088
+            Calcutta:         6391
+            "Dar-Es-Salaam":  6687
+        }
+
+        Tokyo → dictionary {
+            "Jebel Dhanna":   7071
+            Houston:          9913
+            "San Francisco":  4733
+            Rotterdam:        11828
+            "Dar-Es-Salaam":  7502
+        }
+
+        Vancouver → dictionary {
+            "Hong Kong":      6686
+            Lima:             5242
+            Karachi:          11885
+            "Point Hope":     6000
+        }
+    }
+
+    // Revenue data — instanced per ship.
+    // Stored in relation, not in CalcSheet™.
+
+    pegasus_i_revenues → relation from fleet_manager::revenues {
+        data: [
+            { port: "Karachi", destination: "Piraeus",  revenue: 500000, timed?: true  }
+            { port: "Karachi", destination: "Houston",  revenue: 750000, timed?: false }
+            { port: "Karachi", destination: "Basrah",   revenue: 300000, timed?: true  }
+        ]
+    }
+
+    odyssey_revenues → relation from fleet_manager::revenues {
+        data: [
+            { port: "Singapore", destination: "San Francisco", revenue: 900000, timed?: true  }
+            { port: "Singapore", destination: "Marseilles",    revenue: 450000, timed?: false }
+            { port: "Singapore", destination: "Buenos Aires",  revenue: 600000, timed?: true  }
+        ]
+    }
+
+    endeavour_revenues → relation from fleet_manager::revenues {
+        data: [
+            { port: "Rotterdam", destination: "Piraeus",    revenue: 550000, timed?: false }
+            { port: "Rotterdam", destination: "Hong Kong",  revenue: 850000, timed?: true  }
+            { port: "Rotterdam", destination: "Singapore",  revenue: 650000, timed?: false }
+        ]
+    }
+
+    // Atlas event handlers — Graffiti concern
+    ports::key_update! { alert("port updated") }
+    ports::Singapore!  { alert("Singapore changed") }
+}
+
+// ============================================================
+// DESKTOP
+// Defines the default Canvas.
+// Multiple Canvases: roadmap item — add/rename via Graffiti UI.
+// ============================================================
+
+desktop vertical {
+    icon: "ship" { } @nav_icon
+    cell: "Ship Dashboards" { style: nav_title } @nav_title
+
+    // choice(single popup) — illustrates the choice atom replacing old popup atom.
+    // Compiler discovers ships::ship as a 1D collection dependency automatically.
+    all_ships → choice(single popup): ships::ship { } @nav_ship_selector
+
+    'pegasus_i' → fleet_manager {
+        ship: "Pegasus I"
+        port: "Karachi"
+        revenue_instance: pegasus_i_revenues
+    } @sheet_pegasus_i
+
+    'odyssey' → fleet_manager {
+        ship: "Odyssey"
+        port: "Singapore"
+        revenue_instance: odyssey_revenues
+    } @sheet_odyssey
+
+    'endeavour' → fleet_manager {
+        ship: "Endeavour"
+        port: "Rotterdam"
+        revenue_instance: endeavour_revenues
+    } @sheet_endeavour
+}

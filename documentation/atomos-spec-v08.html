@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atomos / Graffiti — Specification v0.8</title>
+<style>
+  body {
+    font-family: Georgia, serif;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 2rem 3rem;
+    color: #1a1a1a;
+    line-height: 1.7;
+    background: #fafaf8;
+  }
+  h1 { font-size: 1.9rem; border-bottom: 2px solid #333; padding-bottom: 0.5rem; margin-top: 2.5rem; }
+  h2 { font-size: 1.4rem; border-bottom: 1px solid #ccc; padding-bottom: 0.3rem; margin-top: 2.5rem; color: #222; }
+  h3 { font-size: 1.1rem; margin-top: 1.8rem; color: #333; }
+  h4 { font-size: 1rem; margin-top: 1.4rem; color: #444; font-style: italic; }
+  code { background: #f0f0ec; padding: 0.1em 0.35em; border-radius: 3px; font-family: 'Menlo', 'Monaco', monospace; font-size: 0.88em; color: #b03060; }
+  pre { background: #f4f4f0; border-left: 3px solid #aaa; padding: 1rem 1.2rem; overflow-x: auto; border-radius: 3px; }
+  pre code { background: none; padding: 0; color: #333; }
+  table { border-collapse: collapse; width: 100%; margin: 1.2rem 0; font-size: 0.92rem; }
+  th { background: #e8e8e4; text-align: left; padding: 0.45rem 0.75rem; border: 1px solid #ccc; }
+  td { padding: 0.4rem 0.75rem; border: 1px solid #ddd; }
+  tr:nth-child(even) td { background: #f5f5f2; }
+  blockquote { border-left: 3px solid #999; margin: 1rem 0 1rem 0; padding: 0.4rem 1rem; color: #555; font-style: italic; }
+  .grounding { background: #f0f8f0; border: 1px solid #90b890; border-radius: 4px; padding: 1rem 1.4rem; margin: 1.5rem 0; }
+  .grounding h4 { margin-top: 0; color: #2a602a; }
+  .open { background: #fff4f0; border: 1px solid #d09080; border-radius: 4px; padding: 1rem 1.4rem; margin: 1.5rem 0; }
+  .open h4 { margin-top: 0; color: #803020; }
+  .graffiti { background: #f0f0ff; border: 1px solid #9090d0; border-radius: 4px; padding: 1rem 1.4rem; margin: 1.5rem 0; }
+  .graffiti h4 { margin-top: 0; color: #303080; }
+  .legal { background: #f8f0f8; border: 1px solid #c090c0; border-radius: 4px; padding: 1rem 1.4rem; margin: 1.5rem 0; }
+  .legal h4 { margin-top: 0; color: #602060; }
+  .warning { background: #fff8f0; border: 1px solid #d0a060; border-radius: 4px; padding: 1rem 1.4rem; margin: 1.5rem 0; }
+  .warning h4 { margin-top: 0; color: #804020; }
+  .roadmap { background: #f0f8ff; border: 1px solid #90b0d0; border-radius: 4px; padding: 1rem 1.4rem; margin: 1.5rem 0; }
+  .roadmap h4 { margin-top: 0; color: #204060; }
+  .deferred { color: #888; font-style: italic; border-top: 1px solid #ddd; margin-top: 3rem; padding-top: 1.5rem; }
+  .appendix { border-top: 2px dashed #ccc; margin-top: 3rem; padding-top: 2rem; }
+  .appendix h2 { color: #666; }
+  .version { color: #888; font-size: 0.9rem; margin-top: -0.5rem; margin-bottom: 2rem; }
+  hr { border: none; border-top: 1px solid #ddd; margin: 2.5rem 0; }
+  .changelog { background: #f0f0f8; border: 1px solid #b0b0d0; border-radius: 4px; padding: 1rem 1.4rem; margin: 1.5rem 0; font-size: 0.9rem; }
+  .changelog h4 { margin-top: 0; color: #303060; }
+</style>
+</head>
+<body>
+
+<h1>Atomos / Graffiti — Specification</h1>
+<p class="version">Version 0.8 — toggle atom, string concatenation, BSL without conversion, GRuacamole, roadmap data types</p>
+
+<div class="changelog">
+<h4>What changed in v0.8</h4>
+<p><code>toggle</code> atom type introduced — replaces checkbox as the canonical boolean presentation atom. String concatenation defined: <code>§{}</code> interpolation is the native form, <code>&amp;</code> is supported as a migration alias for FileMaker/4D users. BSL license updated — conversion clause removed; the license is permanently source-available with no automatic expiry. GRuacamole introduced as the planned fork of Salsa for the GR runtime. Roadmap data types (Date, Time, Timestamp, Container) and presentation objects (Chart, DatePicker, Progress Indicator) documented. Atom family simplified: cell + toggle + choice covers all value/selection/boolean needs. Navigator terminology settled (formerly Explorer).</p>
+</div>
+
+<hr>
+
+<h2>0. Purpose of This Document</h2>
+
+<p>This document defines the core abstractions of Atomos and Graffiti with enough precision to:</p>
+<ol>
+  <li>Distinguish each concept from adjacent concepts (what it is NOT)</li>
+  <li>Ground each concept in the Ports of Call exemplar — a real working artifact</li>
+</ol>
+
+<p>The Ports of Call exemplar is a fleet-management decision system. If a concept cannot be grounded in Ports of Call, it is not yet fully defined.</p>
+
+<hr>
+
+<h2>1. What Atomos Is</h2>
+
+<p>Atomos is a reactive declarative programming language for operational information environments. An Atomos program is an <code>.atomos</code> document. Loading the document starts the program. The user interacting with it is the program running.</p>
+
+<p>Atomos is not Turing complete. Every computation is guaranteed to terminate. All loops are bounded — no unbounded iteration, no arbitrary recursion, no background processes.</p>
+
+<p>Non-programmers have always been programming — in spreadsheets, in forms, in database queries. Atomos is the first environment that honors that honestly: a language designed for them, with the rigor of a language and the accessibility of a tool.</p>
+
+<h3>The Pipeline</h3>
+
+<pre><code>.atomos document
+      ↓
+   GR runtime
+      ↓
+   document | delta
+      ↓
+   middleware (optional chain)
+      ↓
+   backend (Graffiti or other)
+      ↓
+   screen</code></pre>
+
+<h3>Middleware</h3>
+
+<p>Middleware sits between the GR runtime and the backend. Each middleware inspects or transforms the resolved document or delta before the backend sees it. Use cases: authorization, audit logging, transformation, caching, external sync. Middleware is an Atomos runtime concern — it operates on resolved values, not on source.</p>
+
+<h3>Atomos, GR, and Graffiti — The Relationship</h3>
+
+<p><strong>Atomos</strong> — the language specification and runtime model.</p>
+
+<p><strong>GR</strong> — open-source reference implementation of the Atomos runtime plus a simple presentation engine. Compiles <code>.atomos</code> documents, resolves the dependency graph, delivers resolved atoms to any frontend. The OSS core the community builds on.</p>
+
+<p><strong>Graffiti</strong> — proprietary native backend built on GR. The full interactive spatial environment. The commercial product.</p>
+
+<pre><code>Atomos spec
+      ↓
+   GR (OSS runtime + simple renderer)    ← community builds on this
+      ↓
+   render interface (contract)
+      ↓
+   Graffiti (proprietary, built on GR)   ← commercial product</code></pre>
+
+<ul>
+  <li><code>.atomos</code> — data, logic, signals. Processed by GR. Backend-agnostic.</li>
+  <li><code>.graffiti</code> — composition, layout, wiring metadata. Processed by Graffiti only.</li>
+</ul>
+
+<h3>GRuacamole — The Planned GR Runtime Engine</h3>
+
+<p>The GR runtime dependency graph and incremental recomputation engine will be built on a fork of <strong>Salsa</strong> (Apache 2.0/MIT), called <strong>GRuacamole™</strong>.</p>
+
+<p>Salsa is a Rust framework for incremental computation used in rust-analyzer and the Rust compiler. Its core model maps cleanly to Atomos:</p>
+
+<table>
+  <tr><th>Salsa concept</th><th>Atomos concept</th></tr>
+  <tr><td>Input</td><td>User-entered atom value</td></tr>
+  <tr><td>Tracked function / Query</td><td>Computed atom / formula</td></tr>
+  <tr><td>Database</td><td>GR runtime / quiescent state</td></tr>
+  <tr><td>Revision</td><td>Generation / delta</td></tr>
+  <tr><td>Memoized result</td><td>Resolved atom value</td></tr>
+  <tr><td>Invalidation</td><td>:value-changed signal</td></tr>
+  <tr><td>K → V query</td><td>SignalPath → ResolvedValue</td></tr>
+</table>
+
+<p>Salsa is pull-based — it recomputes lazily when queried. Atomos requires push-based eager resolution — after any input changes, all dependent atoms must re-resolve immediately to restore the quiescent state. GRuacamole adds this eager flush layer on top of Salsa's dependency tracking machinery:</p>
+
+<pre><code>input changes
+    → Salsa marks dependents invalidated
+    → GRuacamole walks invalidated set eagerly
+    → re-resolves all invalidated atoms
+    → collects delta (old vs new resolved values)
+    → pushes delta to renderer
+    → quiescent state restored</code></pre>
+
+<p>GRuacamole also maintains a reverse dependency map alongside Salsa for the signal hierarchy bubble-up:</p>
+
+<pre><code>SignalPath → Vec&lt;AtomId&gt;   // who depends on this signal</code></pre>
+
+<p>Salsa handles: dependency tracking, memoization, cycle detection, revision management, parallel query evaluation. GRuacamole adds: push propagation, signal hierarchy, bubble-up model, delta collection.</p>
+
+<div class="open">
+<h4>Open: Runtime / Sideend Terminology</h4>
+<p>The runtime is also called the "sideend" informally. Whether this becomes canonical is not yet decided.</p>
+</div>
+
+<hr>
+
+<h2>2. Document Structure</h2>
+
+<h3><code>schema { }</code></h3>
+<p>Shared data definitions: relations, atlases, dictionaries. No presentation. No layout.</p>
+
+<h3><code>templates { }</code></h3>
+<p>Named reusable presentation definitions. Each template has an inner <code>schema { }</code> for instanced data and all presentation atoms. Template names are single-quoted. Instantiation uses property-style arguments.</p>
+
+<h3><code>instances { }</code></h3>
+<p>Actual data: relation rows, atlas entries, external source connectors, event handlers. No presentation.</p>
+
+<h3><code>desktop { }</code></h3>
+<p>Top-level navigation and template instances. What Graffiti presents to the user on the Canvas.</p>
+
+<div class="graffiti">
+<h4>Graffiti Terminology</h4>
+<p><strong>Desktop</strong> — the infinite backing surface (formerly "Pasteboard/PB"). Everything floats on it: Canvas workspaces, relation cards, signal atoms, wires.</p>
+<p><strong>Canvas</strong> — a named presentation workspace that floats on the Desktop (formerly "Desktop/DT"). A document may have multiple Canvases. The <code>desktop { }</code> section in <code>.atomos</code> defines the default Canvas.</p>
+<p><strong>Navigator</strong> — the left panel showing document structure (formerly "Explorer").</p>
+</div>
+
+<hr>
+
+<h2>3. Data Structure Taxonomy</h2>
+
+<p>Two fundamental categories — differ in organization, not storage:</p>
+
+<table>
+  <tr><th>Category</th><th>Organization</th><th>Stores data?</th><th>Computes?</th></tr>
+  <tr><td>Table and its forms</td><td>By schema — named, typed, declared files</td><td>Yes</td><td>Optional</td></tr>
+  <tr><td>CalcSheet™</td><td>By position — grid of ranks × files</td><td>Yes</td><td>Yes</td></tr>
+</table>
+
+<h3>Table Forms — Organized by Field Count</h3>
+
+<table>
+  <tr><th>Fields</th><th>Keyword</th><th>Brand Name</th><th>Description</th></tr>
+  <tr><td>0</td><td><code>bag</code></td><td>FlexBag™</td><td>Unordered collection. Constraints in <code>( )</code>, space-separated.</td></tr>
+  <tr><td>1</td><td><code>dictionary</code></td><td><em>pending</em></td><td>Key → value mapping.</td></tr>
+  <tr><td>1+</td><td><code>atlas</code></td><td>DataAtlas™</td><td>Map of ANY Table type. Schema-free, dynamic keys.</td></tr>
+  <tr><td>2+, untyped</td><td><code>flextable</code></td><td>FlexTable™</td><td>Dynamic schema. Structure emerges from data.</td></tr>
+  <tr><td>2+, typed</td><td><code>relation</code></td><td><em>pending</em></td><td>Declared schema. Typed, named files.</td></tr>
+</table>
+
+<h3>Bag / FlexBag™ — Constraints</h3>
+
+<p>Constraints go in <code>( )</code>, space-separated. <code>{ }</code> is for passthrough Graffiti properties only.</p>
+
+<pre><code>ship_set → bag { }                      // unordered, duplicates allowed
+active_ports → bag(unique) { }          // no duplicates — set semantics
+port_names → bag(unique string) { }     // unique, typed as string
+selected → bag(unique max: 10) { }      // unique, capped</code></pre>
+
+<h3>DataAtlas™ — Generalized</h3>
+
+<p>An atlas maps keys to ANY Table type — not just dictionaries. All entries must be the same type.</p>
+
+<pre><code>ports → atlas { Karachi → dictionary { ... } }    // atlas of dicts (original)
+fleet → atlas { "Pacific" → relation { ... } }    // atlas of relations
+zones → atlas { "Active" → bag(unique) { } }      // atlas of bags</code></pre>
+
+<h3>CalcSheet™ / <code>calcsheet</code></h3>
+
+<p>A position-organized grid. Cells may be data (user-entered), formula (computed), or both via <code>:accept</code>. Not a Table — organized by position, not schema. The distinction from Table is organizational, not storage.</p>
+
+<h3>Formula + Data Coexistence via <code>:accept</code></h3>
+
+<p>A CalcSheet™ cell with a formula can accept user-entered data without losing the formula. Declare a dependency on <code>:accept</code>. When the user enters a value, <code>:accept</code> fires and the cell re-resolves using the entered value. When cleared, the cell falls back to its formula. No spreadsheet tool does this — Excel destroys the formula on direct entry.</p>
+
+<div class="graffiti">
+<h4>Graffiti Branded Name Family</h4>
+<table>
+  <tr><th>Grammar keyword</th><th>Brand name</th><th>Status</th></tr>
+  <tr><td><code>bag</code></td><td>FlexBag™</td><td>Settled</td></tr>
+  <tr><td><code>dictionary</code></td><td><em>pending</em></td><td>Open</td></tr>
+  <tr><td><code>atlas</code></td><td>DataAtlas™</td><td>Settled</td></tr>
+  <tr><td><code>flextable</code></td><td>FlexTable™</td><td>Settled</td></tr>
+  <tr><td><code>relation</code></td><td><em>pending</em></td><td>Open</td></tr>
+  <tr><td><code>calcsheet</code></td><td>CalcSheet™</td><td>Settled</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>4. Atom Family</h2>
+
+<p>The complete Atomos presentation atom family — three types covering all value, selection, and boolean needs:</p>
+
+<table>
+  <tr><th>Atom</th><th>Purpose</th><th>Emits</th></tr>
+  <tr><td><code>cell</code></td><td>Displays any scalar value — text, numeric, computed formula</td><td>Scalar</td></tr>
+  <tr><td><code>toggle</code></td><td>Two-state boolean — flips between two visual representations</td><td>Boolean scalar</td></tr>
+  <tr><td><code>choice</code></td><td>Selects from N options — popup, radio, toggle-multi</td><td>Scalar or 1D collection</td></tr>
+  <tr><td><code>icon</code></td><td>Displays a named icon</td><td>—</td></tr>
+</table>
+
+<h3>Cell</h3>
+
+<p>Type-agnostic display atom. Type is inferred from value or formula by the compiler. Format and display controlled by passthrough properties.</p>
+
+<pre><code>ship_name → cell: ships#ship { }
+fuel_cost → cell: ships#ship@fuel_cost { format: currency }
+profit → cell: ::revenue - ::cost { format: currency }
+label → cell: "Fuel Cost" { style: label }</code></pre>
+
+<p>Values starting with <code>=</code> are treated as formula/signal expressions. Plain text is a literal.</p>
+
+<h3>Toggle</h3>
+
+<p>A two-state atom that flips between two visual representations on click. A checkbox is a toggle with default arguments — no separate checkbox atom type is needed.</p>
+
+<pre><code>// Default — checkbox behavior
+active → toggle { }
+active → toggle(checkbox_on, checkbox_off) { }   // explicit default
+
+// Inverted checkbox
+inverted → toggle(checkbox_off, checkbox_on) { }
+
+// Icon toggles
+visible → toggle(eye, eye_off) { }
+theme → toggle(sun, moon) { }
+view → toggle(layout_grid, table) { }
+</code></pre>
+
+<p><strong>Parameters in <code>( )</code>:</strong></p>
+<ul>
+  <li>First argument — icon shown when value is <code>true</code></li>
+  <li>Second argument — icon shown when value is <code>false</code></li>
+  <li>Both are Lucide icon names</li>
+  <li>Default when omitted: <code>(checkbox_on, checkbox_off)</code></li>
+</ul>
+
+<p><strong>Behavior:</strong> value is boolean, default <code>false</code>. Clicking flips the boolean. Emits <code>:value-changed</code> with boolean value. Read-only if no <code>:accept</code> dependency declared.</p>
+
+<p><strong>Deprecation:</strong> <code>checkbox</code> and <code>boolean</code> keywords remain parsed for backward compatibility and render as <code>toggle(checkbox_on, checkbox_off)</code> internally.</p>
+
+<h3>Choice</h3>
+
+<p>Selects from N options. Presentation declared as parameters in <code>( )</code>.</p>
+
+<pre><code>ship → choice(single popup): ships::ship { }
+class → choice(single radio): ship_types::class { }
+ports → choice(multiple popup): ports::port { }
+tags → choice(multiple): tag_list::tag { }
+
+// Inline list with prefix/suffix static items
+active_port → choice(single popup) {
+    "-- Select --"
+    = ports::port
+    "Add New Port..."
+}
+</code></pre>
+
+<table>
+  <tr><th>Parameter</th><th>Meaning</th></tr>
+  <tr><td><code>single</code></td><td>One selection — emits scalar</td></tr>
+  <tr><td><code>multiple</code></td><td>Many selections — emits 1D collection</td></tr>
+  <tr><td><code>popup</code></td><td>Options hidden until opened</td></tr>
+  <tr><td><code>radio</code></td><td>Options always visible, single only</td></tr>
+  <tr><td><code>toggle</code></td><td>Options always visible, multiple allowed</td></tr>
+</table>
+
+<p>In inline lists, <code>=</code> before a correspondence path marks the dynamic section. Static items before the dynamic section are prefix items; static items after are suffix items. Separators are quoted strings of dashes.</p>
+
+<hr>
+
+<h2>5. Signal Types</h2>
+
+<table>
+  <tr><th>Type</th><th>Description</th><th>Example</th></tr>
+  <tr><td><strong>Scalar</strong></td><td>A single resolved value</td><td>Selected ship name, a fuel cost</td></tr>
+  <tr><td><strong>1D Collection</strong></td><td>An ordered sequence — a file</td><td>All ship names</td></tr>
+  <tr><td><strong>2D Collection</strong></td><td>Ranks × files — a relation or query result</td><td>The ships relation</td></tr>
+</table>
+
+<p>Converters:</p>
+<table>
+  <tr><th>Converter</th><th>Input</th><th>Output</th><th>Mechanism</th></tr>
+  <tr><td>choice(single)</td><td>1D collection</td><td>Scalar</td><td>User selects one item</td></tr>
+  <tr><td><code>::file</code></td><td>2D collection</td><td>1D collection</td><td>Addresses one file</td></tr>
+  <tr><td><code>#key</code></td><td>1D collection</td><td>Scalar</td><td>Filters to one rank + field</td></tr>
+</table>
+
+<hr>
+
+<h2>6. Signal Notation — <code>:</code> vs <code>::</code></h2>
+
+<table>
+  <tr><th>Notation</th><th>Meaning</th><th>Example</th></tr>
+  <tr><td><code>:name</code></td><td>Signal — named reactive event on the data bus</td><td><code>:ship</code>, <code>:value-changed</code></td></tr>
+  <tr><td><code>::name</code></td><td>Structural address — file within enclosing relation</td><td><code>::fuel_cost</code></td></tr>
+</table>
+
+<pre><code>ships::fuel_cost    // the fuel_cost file of ships (structural)
+::fuel_cost         // the fuel_cost file of enclosing relation (structural)
+:fuel_cost          // the signal named fuel_cost in context (reactive)</code></pre>
+
+<div class="warning">
+<h4>Common Mistake</h4>
+<pre><code>text: ::shipname { }   // WRONG — structural address, no enclosing relation
+text: :shipname { }    // CORRECT — signal reference</code></pre>
+<p>The parser treats these as different tokens. Using <code>::</code> when you mean <code>:</code> is a compile-time error.</p>
+</div>
+
+<hr>
+
+<h2>7. Tabular Signal Hierarchy</h2>
+
+<p>Every tabular structure automatically produces a hierarchical signal namespace. Not declared — inherent to being a table.</p>
+
+<pre><code>ships                             // fires when ANYTHING changes
+ships::fuel_cost                  // fires when fuel_cost changes in ANY tuple
+ships#'Pegasus I'@fuel_cost       // fires when fuel_cost changes in Pegasus I</code></pre>
+
+<p>The full hierarchy from a change to <code>ships#'Pegasus I'@fuel_cost</code>:</p>
+
+<pre><code>ships#'Pegasus I'@fuel_cost   ← leaf (specific tuple + field)
+ships#'Pegasus I'             ← tuple (all fields for Pegasus I)
+ships::fuel_cost              ← file (fuel_cost across all tuples)
+ships                         ← root (any change to ships)
+</code></pre>
+
+<h3>Bubble-Up Model</h3>
+
+<p>A change fires at the most specific level first, then bubbles up. Never fires sideways — a change to Pegasus I does not trigger Odyssey consumers.</p>
+
+<h3>Runtime Monitoring (GRuacamole)</h3>
+
+<p>GRuacamole maintains a dependency map keyed by signal path. When a signal fires, the runtime checks for consumers at each level and triggers them in order from most specific to least specific. The signal hierarchy is pre-computed at document load time from the relation declarations — it is fixed and known, not discovered dynamically.</p>
+
+<hr>
+
+<h2>8. Signal Dependencies — Two Mechanisms</h2>
+
+<h3>Mechanism 1: Expression Analysis (Compiler)</h3>
+
+<p>The compiler walks every value expression and <code>using:</code> binding. Every signal reference and correspondence path found becomes a registered dependency.</p>
+
+<pre><code>using: 1776 + 1 as _1777           // no signals — static
+using: 1776 + speed as new_speed   // depends on :speed
+using: speed + offset as top_speed // depends on :speed and :offset
+using: ships#ship@fuel_cost as f   // depends on :ship and ships::fuel_cost
+
+numeric: ships#ship@fuel_cost * 1.15  // formula IS the declaration</code></pre>
+
+<h3>Mechanism 2: Drag Gesture (Graffiti)</h3>
+
+<p>Dragging a wire from an atom onto a target creates a signal dependency recorded in <code>.graffiti</code>:</p>
+<ul>
+  <li>Drag onto table → dependency on table signal</li>
+  <li>Drag onto file → dependency on file signal</li>
+</ul>
+
+<p>Tuple-level signals emerge from expression analysis only — not from drag gesture.</p>
+
+<hr>
+
+<h2>9. Correspondence Notation</h2>
+
+<p><code>#</code> addresses by primary index. The <code>::file</code> prefix before <code>#</code> was redundant and has been removed.</p>
+
+<pre><code>relation(::file)?#key_value(@field)?</code></pre>
+
+<table>
+  <tr><th>Form</th><th>Result type</th><th>Meaning</th></tr>
+  <tr><td><code>ships::fuel_cost</code></td><td>1D collection</td><td>The fuel_cost file of ships</td></tr>
+  <tr><td><code>ships#ship</code></td><td>Tuple</td><td>Rank where primary key = :ship signal</td></tr>
+  <tr><td><code>ships#ship@fuel_cost</code></td><td>Scalar</td><td>fuel_cost from that rank</td></tr>
+  <tr><td><code>port_icons#destination</code></td><td>Scalar</td><td>Dictionary lookup</td></tr>
+</table>
+
+<p><code>tuple</code> — the current iteration item within a correspondence rank. The compiler discovers dependencies from correspondence paths automatically.</p>
+
+<hr>
+
+<h2>10. String Operations</h2>
+
+<h3>String Interpolation — Native Form</h3>
+
+<p><code>§{expr}</code> embeds any binding expression in a string literal. <code>§</code> is U+00A7, typed Option+6 on Mac. This is the canonical Atomos string construction mechanism.</p>
+
+<pre><code>"Ship: §{:shipname} — Port: §{:port}"
+"Total: §{::revenue - ::cost}"
+"§{:first} §{:last}"
+"Speed: §{ships#ship@optimum_speed} knots"</code></pre>
+
+<h3>Concatenation with <code>&amp;</code> — Migration Alias</h3>
+
+<p>The <code>&amp;</code> operator concatenates string values. It is supported as a migration alias for FileMaker and 4D users who are familiar with this convention. Both forms compile to identical AST nodes — there is no runtime difference.</p>
+
+<pre><code>:shipname &amp; " — " &amp; :port
+:first &amp; " " &amp; :last
+"Ship: " &amp; :shipname &amp; " (Port: " &amp; :port &amp; ")"</code></pre>
+
+<p><code>§{}</code> is preferred in new Atomos documents. <code>&amp;</code> is provided for familiarity and migration ease — it will not be deprecated.</p>
+
+<h3>String Functions</h3>
+
+<pre><code>starts_with?(::port_name, "Kar")
+ends_with?(::port_name, "achi")
+contains?(::port_name, "ar")
+::port in ["Karachi", "Piraeus"]
+Left(::port_name, 3)
+Right(::port_name, 3)
+Mid(::port_name, 2, 4)</code></pre>
+
+<hr>
+
+<h2>11. The <code>using:</code> Keyword</h2>
+
+<p>Dependency declaration and local binding in one step. The compiler walks the expression, finds all embedded signals, registers them as dependencies, and binds the resolved value to the local name.</p>
+
+<pre><code>'fleet_manager' → template {
+    using: ship, port    // template parameter declaration
+}
+
+using: ships#ship@optimum_speed as opt_speed
+using: speed + offset as top_speed
+using: expr1 as name1; expr2 as name2    // inline form</code></pre>
+
+<hr>
+
+<h2>12. Functions and Operators</h2>
+
+<pre><code>ƒ = (fuel_cost, v, fuel_flow) { { v: v, cost: fuel_cost * fuel_flow } }
+ƒ = (fuel_cost: RC4 | 100) { fuel_cost }
+ƒ = (): Text { ... }</code></pre>
+
+<h3>Aggregating Operators</h3>
+<p><code>minimum</code> <code>maximum</code> <code>sum</code> <code>average</code> <code>median</code> <code>mode</code> <code>count</code> <code>first</code> <code>last</code></p>
+
+<h3>Predicate Operators</h3>
+<p><code>filter</code> <code>reject</code> <code>find</code> <code>any</code> <code>all</code></p>
+
+<h3>Transform Operators</h3>
+<p><code>apply</code> <code>sort</code> <code>group</code></p>
+
+<p>Syntax: <code>operator(ƒ, {captured}, range)</code> — add <code>:rank</code> as final argument to iterate along ranks.<br>
+Composition: <code>minimum(ƒ, {captured}, filter(range, predicate))</code></p>
+
+<hr>
+
+<h2>13. Document Directives</h2>
+
+<h3>Standard Directives</h3>
+<table>
+  <tr><th>Directive</th><th>Meaning</th></tr>
+  <tr><td><code>//# lang xx</code></td><td>BCP 47 locale. Defaults to <code>en</code>.</td></tr>
+  <tr><td><code>//# version x.y.z</code></td><td>Atomos language version this document targets.</td></tr>
+  <tr><td><code>//# secret name</code></td><td>Declares a named secret. Referenced via <code>@secret(name)</code>.</td></tr>
+</table>
+
+<h3>Legal Annotation Directives</h3>
+<table>
+  <tr><th>Directive</th><th>Symbol</th><th>Meaning</th></tr>
+  <tr><td><code>//™ name</code></td><td>™</td><td>Unregistered trademark assertion</td></tr>
+  <tr><td><code>//® name</code></td><td>®</td><td>Registered trademark assertion</td></tr>
+  <tr><td><code>//℠ name</code></td><td>℠</td><td>Service mark assertion</td></tr>
+  <tr><td><code>//© holder year</code></td><td>©</td><td>Copyright declaration</td></tr>
+  <tr><td><code>//℗ holder year</code></td><td>℗</td><td>Sound recording copyright</td></tr>
+</table>
+
+<p>Legal symbols may also appear as keyword suffixes — identical to the bare keyword at compile time. <code>calcsheet™</code> and <code>calcsheet</code> are identical to the compiler.</p>
+
+<h3>Secret Management</h3>
+<p>Resolution order: (1) <code>.atomos.secrets</code> alongside the document; (2) <code>ATOMOS_SECRET_&lt;NAME&gt;</code> environment variable; (3) secrets manager URI in project configuration.</p>
+
+<hr>
+
+<h2>14. External Data Sources</h2>
+
+<p>Declared in <code>instances { }</code>. Behave identically to inline data. Produce the same tabular signal hierarchy.</p>
+
+<pre><code>port_icons → external dictionary {
+    string: string
+    uri: "mongodb://localhost:27017"
+    database: "atomos"
+    collection: "port_icons"
+    credentials: @secret(mongodb_credentials)
+}</code></pre>
+
+<hr>
+
+<h2>15. Business Model, Pricing, and Legal Architecture</h2>
+
+<h3>The Split: GR and Graffiti</h3>
+
+<p><strong>GR</strong> — Open source under BSL (without conversion clause). The language, runtime, and simple presentation engine.</p>
+
+<p><strong>Graffiti</strong> — Proprietary. The full interactive spatial environment. The commercial product.</p>
+
+<h3>License: Business Source License (BSL) — No Conversion Clause</h3>
+
+<p>GR is licensed under the Business Source License (BSL). The license is <strong>permanently source-available</strong> — there is no automatic conversion date. The conversion clause has been deliberately omitted. A conversion date may be added in a future version as a strategic goodwill gesture, but it is not promised and not scheduled.</p>
+
+<p>The Additional Use Grant reads:</p>
+
+<blockquote>You may use this software for any purpose except providing a commercial product or hosted service where the primary value is the Atomos runtime, a visual editor for <code>.atomos</code> documents, or any feature set that competes directly with Graffiti.</blockquote>
+
+<p>This permits: developers using GR freely, companies building products on GR, open source projects using GR. This prohibits: a hosted "Atomos Cloud" by a competitor, a Graffiti clone, a managed GR runtime offered as a service.</p>
+
+<h3>Crowdfunding / OSS Accelerator</h3>
+
+<p>A crowdfunding campaign will fund and accelerate the GR OSS release. If the funding goal is reached, the BSL release happens immediately. If not, the release proceeds on its own timeline. Backers see: "Help us open source the Atomos runtime." The campaign tiers map to Graffiti pricing.</p>
+
+<h3>Graffiti Pricing</h3>
+
+<p><strong>Launch Specials — first 500 licenses:</strong></p>
+<table>
+  <tr><th>Tier</th><th>Price</th><th>Includes</th></tr>
+  <tr><td>Introductory</td><td>$499</td><td>Current major version + updates. Save $1,000.</td></tr>
+  <tr><td>Introductory Lifetime</td><td>$699</td><td>All future major versions forever.</td></tr>
+</table>
+
+<p><strong>Standard pricing:</strong></p>
+<table>
+  <tr><th>Tier</th><th>Price</th><th>Includes</th></tr>
+  <tr><td>Standard</td><td>$1,499</td><td>Current major version + updates.</td></tr>
+  <tr><td>Lifetime</td><td>$1,999</td><td>All future major versions forever.</td></tr>
+</table>
+
+<p><strong>Special programs:</strong></p>
+<table>
+  <tr><th>Program</th><th>Price</th><th>Terms</th></tr>
+  <tr><td>Educator</td><td>Free</td><td>Verified institution email. 10 grant codes ($50 off student). Renews annually.</td></tr>
+  <tr><td>Student</td><td>$149</td><td>Verified .edu. With educator grant: $99. 50% upgrade discount at graduation.</td></tr>
+  <tr><td>Non-profit</td><td>$99</td><td>501(c)(3) verification required.</td></tr>
+  <tr><td>Open Source</td><td>Free</td><td>Public repo + attribution required.</td></tr>
+  <tr><td>Site / Enterprise</td><td>Contact us</td><td>Pending market research.</td></tr>
+  <tr><td>OEM / Embed</td><td>Contact us</td><td>Negotiated. Separate trademark license required.</td></tr>
+</table>
+
+<p><strong>Positioning:</strong> <em>"Less than a month of FileMaker. Yours forever."</em> FileMaker requires minimum 5 seats at $20/month = $1,200/year, subscription, own nothing. Graffiti at $1,499 perpetual pays for itself in 15 months.</p>
+
+<h3>Trial Certificates</h3>
+
+<p>Physical cards for user groups and meetups. Unique 30-day full-trial redemption code. Holographic security sticker. ~$2-3 per card. Meetup introductory price printed on card.</p>
+
+<h3>Legal Architecture</h3>
+
+<p><strong>Trademark</strong> — Atomos, Graffiti, CalcSheet™, FlexBag™, FlexTable™, DataAtlas™, GRuacamole™ trademarked. Register US, EU, UK, Australia minimum. <code>//™</code> and <code>//®</code> directives in source establish active use in commerce.</p>
+
+<p><strong>Trademark License to GR OSS Project</strong> — GR project granted limited license to use marks in documentation, grammar keywords, and tooling. Does not extend to downstream users or products. Established through the Contributor License Agreement (CLA).</p>
+
+<p><strong>Service Mark</strong> — Atomos hosted runtime and cloud services protected as service marks (℠).</p>
+
+<p><strong>DMCA Anti-Circumvention</strong> — Graffiti's proprietary features cryptographically protected. Breaking encryption to clone Graffiti is a criminal violation under DMCA Section 1201.</p>
+
+<p><strong>Copyright</strong> — Graffiti source never published. BSL grants specific rights to GR; anything not granted is reserved.</p>
+
+<hr>
+
+<h2>16. Subrelations (tentative)</h2>
+
+<p><em>Tentative. Promising but not yet fully defined.</em></p>
+
+<p>A subrelation is a semantic grouping of files within a relation that are functionally dependent on a key file. Conceptually similar to FileMaker portals but declarative rather than imperative.</p>
+
+<div class="open">
+<h4>Open Questions</h4>
+<p>Can subrelations nest? Can a subrelation be shared across multiple relations? How does the compiler handle conflicting values for the same key across different ranks?</p>
+</div>
+
+<hr>
+
+<div class="roadmap">
+<h4>Roadmap — Data Types (not yet implemented)</h4>
+<p>Both FileMaker and 4D support these types — Atomos will need them for enterprise parity:</p>
+<ul>
+  <li><strong>Date</strong> — calendar date. Both FMP and 4D have dedicated date types with arithmetic support.</li>
+  <li><strong>Time</strong> — time of day.</li>
+  <li><strong>Timestamp</strong> — date + time combined. FileMaker has this; essential for audit trails.</li>
+  <li><strong>Container / Binary</strong> — file attachments, images, documents. FileMaker's container field stores any binary up to 4GB.</li>
+</ul>
+<p>Type inference from cell values will handle most cases. Explicit type hints in <code>( )</code> will be available when needed.</p>
+</div>
+
+<div class="roadmap">
+<h4>Roadmap — Presentation Objects (not yet implemented)</h4>
+<ul>
+  <li><strong>Chart</strong> — FileMaker supports 7 chart types (column, bar, pie, line, area, scatter, bubble). Essential for business reporting dashboards.</li>
+  <li><strong>DatePicker / TimePicker</strong> — both FMP and 4D have dedicated date/time selectors. Maps to <code>choice</code> with a calendar/clock presentation hint.</li>
+  <li><strong>Progress Indicator</strong> — 4D has this. Useful for dashboards showing completion percentages.</li>
+  <li><strong>Web Viewer</strong> — both FMP and 4D support embedded web content. Powerful for external data display.</li>
+</ul>
+</div>
+
+<div class="roadmap">
+<h4>Roadmap — Compound Keys</h4>
+<p>Compound keys — where a tuple is addressed by more than one field — are needed for cases like <code>revenues#(port, destination)</code>. Two implementation strategies exist:</p>
+<ul>
+  <li><strong>Pre-calculated indexed column</strong> — efficient lookups, higher storage cost</li>
+  <li><strong>Ad-hoc runtime computation</strong> — no storage overhead, performance cost on large relations</li>
+</ul>
+<p>The right answer depends on the underlying database technology. Deferred until the GR database strategy is settled.</p>
+</div>
+
+<hr>
+
+<div class="deferred">
+<p><em>Deferred: Tuple (formal definition), Correspondence (formal grammar), Path Product, Document, Root, Definition, History/Provenance, Rules, Query/signal list (.graffiti concern), .graffiti spec, Dictionary brand name, Relation brand name, Site/Enterprise/OEM pricing, Secrets manager adapters, External source types beyond external dictionary, Multiple Canvas support (add/rename). See Appendix A for Vector, Appendix B for When and string operations.</em></p>
+</div>
+
+<div class="appendix">
+<h2>Appendix A — Vector</h2>
+<p>A vector is a named semantic axis along which atoms in a matrix product are organized. Vectors apply to matrix products only. A vector has two orientations: rank and file. Which renders horizontally or vertically is a Graffiti decision. Rules attach to vectors, not positions — transposing a product does not break its rules.</p>
+
+<div class="grounding">
+<h4>Ports of Call Grounding</h4>
+<p><strong>Cost</strong> — Fuel Cost, Repair Expense, Route Cost, Optimum Cost. <strong>Profitability</strong> — Profit, Per Day, Optimum Profit, Optimum/Day (rule: "red if &lt; 0"). <strong>Time</strong> — Days, Optimum Days. <strong>Geography</strong> — Port names, Distance.</p>
+</div>
+</div>
+
+<div class="appendix">
+<h2>Appendix B — Expressions (pending promotion)</h2>
+
+<h3>The <code>when</code> Expression</h3>
+<pre><code>when { ::profit > 0: "profitable"; ::profit < 0: "loss"; true: "normal" }
+when foo { string?: "string"; blank?: "blank"; true: "other" }
+when foo { /(?&lt;part&gt;am)erica/: "I §{part} eric"; true: "no match" }</code></pre>
+
+<h3>Regex Literals</h3>
+<p>RE2 semantics. Flags: <code>i</code>, <code>m</code>, <code>s</code>, <code>x</code>. No backreferences or lookahead.</p>
+</div>
+
+</body>
+</html>

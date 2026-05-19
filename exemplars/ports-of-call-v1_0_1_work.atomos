@@ -1,0 +1,343 @@
+//# lang en
+//# version 1.0.1
+
+schema {
+
+    // --- Ships Relation Structure ---
+
+    ships → relation {
+        files: [
+            ship → text { }
+            class → text { }
+            fuel_cost → numeric { }
+            repair_expense → numeric { }
+            flank_cost → numeric: (fuel_cost: ::fuel_cost) { ... }
+            economical_cost → numeric: (fuel_cost: ::fuel_cost) { ... }
+            optimum_speed → numeric: minimum(ƒ, {fuel_cost: ::fuel_cost}, ship_types::...) { }
+        ]
+    }
+
+    // --- Ports Atlas (declared; entries in instances) ---
+
+    ports → atlas { }
+
+}
+
+templates {
+
+    // --- Fleet Manager Template ---
+    // One instance per ship. Each has its own stat cards, route table, and revenues data.
+
+    'fleet_manager' → template {
+
+        schema {
+            revenues → relation {
+                files: [
+                    port → text { }
+                    destination → text { }
+                    revenue → numeric { }
+                    timed_contract → numeric { }
+                    timed? → boolean { }
+                ]
+            }
+        }
+
+        // Template parameters — set at instantiation
+        using: ship, ports
+
+        card vertical {
+            port -> product horizontal {alignment: left} [
+                icon: "ship" { style: circular_mask }
+                group vertical [
+                    text: ::ship { }
+                    port -> popup: ::ports { }
+                ]
+            ]
+
+            // --- Stat Cards ---
+            group horizontal [
+                card horizontal [
+                    icon: "fuel" { } @fuel_cost_icon
+                    group vertical [
+                        text: "Fuel Cost" { } @fuel_cost_label
+                        text: ships::ship#ship@fuel_cost { style: fuel_cost_display } @fuel_cost_value
+                    ]
+                ] @fuel_cost_card
+
+                card horizontal [
+                    icon: "speedometer" { } @speed_icon
+                    group vertical [
+                        text: "Optimum Speed" { } @speed_label
+                        text: ships::ship#ship@optimum_speed { style: knots_display } @speed_value
+                    ]
+                ] @speed_card
+
+                card horizontal [
+                    icon: "repair" { } @repair_icon
+                    group vertical [
+                        text: "Repair Expense" { } @repair_label
+                        text: ships::ship#ship@repair_expense { style: repair_display } @repair_value
+                    ]
+                ] @repair_card
+            ]
+
+            // --- Route Table ---
+
+            'route_table' → product {
+
+                rank {
+                    destination { vertical_span: 2 }
+                    distance { vertical_span: 2 }
+                    "User Inputs" { span: 2 }
+                    "Operating & Financials" { span: 4 }
+                    "Optimization" { span: 4 }
+                }
+                rank {
+                    revenue { }
+                    timed_contract { }
+                    days { }
+                    cost { }
+                    profit { }
+                    per_day { }
+                    optimum_days { }
+                    optimum_cost { }
+                    optimum_profit { }
+                    optimum_per_day { }
+                }
+
+                routes → port ? correspondence: ports::port#port {
+                    rank {
+                        destination → product {
+                            icon: port_icons#tuple#destination { } @route_dest_icon
+                            text: tuple#destination { } @route_dest_text
+                        } @route_destination
+                        distance → numeric: tuple#distance { } @route_distance
+                        revenue → text_input: revenues::destination#destination@revenue { } @route_revenue
+                        timed? → checkbox: revenues::destination#destination@timed_contract { } @route_timed
+
+                        revenue ? product {
+                            days → numeric: ::distance / ships::ship#ship@flank_cost { } @route_days
+                            cost → numeric: ::days * ship_types::class#class@operating_cost { } @route_cost
+                            profit → numeric: ::revenue - ::cost { } @route_profit
+                            per_day → numeric: ::profit / ::days { } @route_per_day
+                            optimum_days → numeric: ::distance / ships::ship#ship@optimum_speed { } @route_optimum_days
+                            optimum_cost → numeric: ::optimum_days * ship_types::class#class@operating_cost { } @route_optimum_cost
+                            optimum_profit → numeric: ::revenue - ::optimum_cost { } @route_optimum_profit
+                            optimum_per_day → numeric: ::optimum_profit / ::optimum_days { } @route_optimum_per_day
+                        } @route_financials
+                    }
+                }
+
+            } @route_table
+
+        }
+    }
+}
+
+instances {
+
+    // --- Ships Data ---
+
+    ships → relation from ships {
+        data: [
+            { ship: "Pegasus I",   class: "MP-Freighter", fuel_cost: 113.45, repair_expense: 2866560 }
+            { ship: "Odyssey",     class: "MP-Freighter", fuel_cost: 98,     repair_expense: 1945320 }
+            { ship: "Endeavour",   class: "MP-Freighter", fuel_cost: 127,    repair_expense: 3204875 }
+            { ship: "Pegasus IV",  class: "MP-Freighter", fuel_cost: 86.87,  repair_expense: 0 }
+            { ship: "Pegasus V",   class: "MP-Freighter", fuel_cost: 79.72,  repair_expense: 0 }
+        ]
+    }
+
+    // --- Ports Atlas Entries ---
+
+    ports → atlas from ports {
+
+        "Buenos Aires" → dictionary {
+            Marseilles:       6587
+            Lima:             4780
+            "Cape Town":      3789
+            "Dar-Es-Salaam":  6513
+            Singapore:        9423
+        }
+
+        Calcutta → dictionary {
+            Sydney:           6391
+            Rotterdam:        8639
+            Houston:          12103
+        }
+
+        "Cape Town" → dictionary {
+            Sydney:           6808
+            "San Francisco":  10907
+            "Rio de Janeiro": 3411
+            "Buenos Aires":   3789
+        }
+
+        "Dar-Es-Salaam" → dictionary {
+            Marseilles:       5125
+            "Buenos Aires":   6513
+            Sydney:           6687
+            Tokyo:            7502
+        }
+
+        Hamburg → dictionary {
+            "New York":       3577
+            Monrovia:         3951
+            "Hong Kong":      10806
+            Panama:           5399
+            Alexandria:       3800
+        }
+
+        "Hong Kong" → dictionary {
+            Houston:          11563
+            Hamburg:          10806
+            Vancouver:        6686
+            Sydney:           5088
+            Basrah:           5953
+            "Pearl Harbor":   5043
+        }
+
+        Houston → dictionary {
+            Piraeus:          6670
+            Tokyo:            9913
+            "Hong Kong":      11563
+            Calcutta:         12103
+        }
+
+        Karachi → dictionary {
+            Piraeus:          3590
+            Vancouver:        11885
+            "San Francisco":  11595
+            London:           6508
+        }
+
+        Lagos → dictionary {
+            Rotterdam:        4884
+            "Rio de Janeiro": 3206
+            Marseilles:       4908
+        }
+
+        Lima → dictionary {
+            "New York":       3681
+            Vancouver:        5242
+            "Buenos Aires":   4780
+            "Point Hope":     7314
+        }
+
+        Marseilles → dictionary {
+            "Buenos Aires":   6587
+            "Dar-Es-Salaam":  5125
+            Lagos:            4908
+            "New York":       4135
+            Singapore:        7218
+        }
+
+        Panama → dictionary {
+            Hamburg:          5399
+            "New York":       2486
+        }
+
+        Piraeus → dictionary {
+            Karachi:          3590
+            Houston:          6670
+            Basrah:           4305
+        }
+
+        "Point Hope" → dictionary {
+            Vancouver:        2996
+            Lima:             7999
+        }
+
+        "Rio de Janeiro" → dictionary {
+            Lagos:            3206
+            "Cape Town":      3411
+            Sydney:           10159
+            Monrovia:         2734
+        }
+
+        "San Francisco" → dictionary {
+            "Cape Town":      10907
+            London:           8841
+            Singapore:        8340
+            Tokyo:            4733
+            "Pearl Harbor":   2146
+            Karachi:          11595
+        }
+
+        Singapore → dictionary {
+            "San Francisco":  8340
+            Marseilles:       7218
+            "Buenos Aires":   9423
+        }
+
+        Sydney → dictionary {
+            "Cape Town":      6808
+            "Rio de Janeiro": 10159
+            "Hong Kong":      5088
+            Calcutta:         6391
+            "Dar-Es-Salaam":  6687
+        }
+
+        Tokyo → dictionary {
+            "Jebel Dhanna":   7071
+            Houston:          9913
+            "San Francisco":  4733
+            Rotterdam:        11828
+            "Dar-Es-Salaam":  7502
+        }
+
+        Vancouver → dictionary {
+            "Hong Kong":      6686
+            Lima:             5242
+            Karachi:          11885
+            "Point Hope":     6000
+        }
+
+    }
+
+    // --- Port Icons (connector-backed external dictionary) ---
+
+    port_icons → external dictionary {
+        uri: "mongodb://localhost:27017"
+        database: "atomos"
+        collection: "port_icons"
+    }
+
+    // --- Event Handlers (Graffiti) ---
+
+    ports::key_update! { alert("port updated") }
+    ports::Singapore! { alert("Singapore changed") }
+
+}
+
+desktop vertical {
+    ƒ add_dashboard(new_ship) { ℊ::add_instance(fleet_manager, ship: new_ship) }
+
+    card [
+        icon: "ship" { label: "Ship Dashboards" } @nav_icon
+        new_ship → popup: ships { } @nav_popup
+        
+        'add dashboard' → card { as: pushbutton
+                                 action: add_dashboard(::new_ship)
+                                } [
+            icon: "circle-plus" { label: "Add Dashboard" } @add_ship_button
+        ] @add_dashboard_button
+    ]
+
+    group horizontal [
+        'pegasus_i' → fleet_manager {
+            ship: "Pegasus I"
+            ports: ports::portname
+        } @sheet_pegasus_i
+
+        'odyssey' → fleet_manager {
+            ship: "Odyssey"
+            ports: ports::portname
+        } @sheet_odyssey
+
+        'endeavour' → fleet_manager {
+            ship: "Endeavour"
+            ports: ports::portname
+        } @sheet_endeavour
+    ]
+}

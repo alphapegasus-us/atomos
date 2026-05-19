@@ -1,0 +1,16 @@
+a_template¹ → template as product {
+    usage: ship, port
+    // --- Template Parameters ---
+    text ship { }       // which ship this instance represents
+    text port { }       // current home port
+}
+
+'route_table'¹ → a_template (ship: "Pegasus I", port: "Port Royal"†) { ... properties only ... }
+
+
+/*
+Sidenote: I kinda like leaving in superscript annotations like this.
+
+†: do you know what Port Royale is? Its a really big glass of expensive port!
+¹: does this have to be single-quoted? or can it be unquoted? or double-quoted? or any of the above?
+*/
